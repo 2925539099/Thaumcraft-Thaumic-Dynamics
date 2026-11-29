@@ -40,6 +40,11 @@ public final class InfernalBoilerTrigger implements IWandTriggerManager {
         }
         BlockPos glass = InfernalBoilerStructure.findGlass(level, pos);
         if (glass == null) {
+            // 守卫者玻璃也可能是玩家正在用转移核心 / 法杖处理的普通方块。
+            // 没有完整锅炉结构时不要吞掉这次交互，否则所有守卫者玻璃都无法被取走。
+            if (level.getBlockState(pos).is(TCBlocks.WARDED_GLASS.get())) {
+                return Outcome.NOT_APPLICABLE;
+            }
             return diagnose(level, player, pos);
         }
         if (!TCResearchManager.has(player, "INFERNAL_BOILER")) {
