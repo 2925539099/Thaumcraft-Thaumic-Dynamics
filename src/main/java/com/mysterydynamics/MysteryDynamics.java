@@ -68,6 +68,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -428,6 +429,7 @@ public class MysteryDynamics {
         ModVillagers.register(modEventBus);
         modEventBus.addListener(MysteryDynamics::commonSetup);
         modEventBus.addListener(MysteryDynamics::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(ReusableSelfHeatingFoodJarItem::onPlayerTick);
     }
 
     private static DeferredBlock<GolemPowerBlock> registerGolem(String name, float rpm, float stressUnits) {

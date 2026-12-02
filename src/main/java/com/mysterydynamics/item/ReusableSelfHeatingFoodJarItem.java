@@ -8,17 +8,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
@@ -44,12 +43,44 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
         super(properties);
     }
 
-    @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, level, entity, slot, selected);
-        if (level.isClientSide || !(entity instanceof Player player)) {
+    /**
+     * 每 10 tick 做一次低开销检查；只有饥饿或饱和度不足时才扫描物品栏。
+     * 原版没有“饥饿值变化”事件，PlayerTickEvent 是引擎提供的最低成本挂点。
+     */
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide || player.tickCount % 10 != 0) {
             return;
         }
+
+        FoodData food = player.getFoodData();
+        if (food.getFoodLevel() >= 20 && food.getSaturationLevel() >= 1.0F) {
+            return;
+        }
+
+        ItemStack jar = findJar(player);
+        if (!jar.isEmpty()) {
+            tryFeed(jar, player);
+        }
+    }
+
+    private static ItemStack findJar(Player player) {
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.getItem() instanceof ReusableSelfHeatingFoodJarItem
+                    && getStoredAmount(stack) >= MB_PER_FOOD) {
+                return stack;
+            }
+        }
+        for (ItemStack stack : player.getInventory().offhand) {
+            if (stack.getItem() instanceof ReusableSelfHeatingFoodJarItem
+                    && getStoredAmount(stack) >= MB_PER_FOOD) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static void tryFeed(ItemStack stack, Player player) {
         int stored = getStoredAmount(stack);
         if (stored < MB_PER_FOOD) {
             return;
