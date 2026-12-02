@@ -31,7 +31,6 @@ public final class ClientEvents {
     static {
         // 尽早注册别名，确保研究书构建页面时已经生效。
         ResearchBookApi.addPageAlias(key -> switch (key) {
-            case "ESSENTIADISTILLATION_LINK" -> "DISTILESSENTIA";
             case "INFERNALFURNACE_LINK" -> "INFERNALFURNACE";
             default -> key;
         });
