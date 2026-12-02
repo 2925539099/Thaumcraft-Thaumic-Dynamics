@@ -40,9 +40,12 @@ import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -117,6 +120,12 @@ public class MysteryDynamics {
             DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(MODID);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHOCOLATE_AMOUNT =
+            DATA_COMPONENTS.registerComponentType("chocolate_amount",
+                    builder -> builder.persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     // ---- 8 台傀儡动力系统：id, 转速 RPM, 总应力 SU ----
     public static final DeferredBlock<GolemPowerBlock> STRAW_GOLEM_POWER =
@@ -425,6 +434,7 @@ public class MysteryDynamics {
         ARMOR_MATERIALS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
+        DATA_COMPONENTS.register(modEventBus);
         ModVillagers.register(modEventBus);
         modEventBus.addListener(MysteryDynamics::commonSetup);
         modEventBus.addListener(MysteryDynamics::registerCapabilities);

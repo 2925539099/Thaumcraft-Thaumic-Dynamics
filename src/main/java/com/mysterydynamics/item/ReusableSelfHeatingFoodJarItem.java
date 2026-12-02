@@ -1,10 +1,10 @@
 package com.mysterydynamics.item;
 
+import com.mysterydynamics.MysteryDynamics;
+
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -14,7 +14,6 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -34,7 +33,6 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
 
     public static final int CAPACITY = 8000;
     public static final int MB_PER_FOOD = 40;
-    private static final String FLUID_KEY = "Chocolate";
     private static final ResourceLocation CHOCOLATE_ID =
             ResourceLocation.fromNamespaceAndPath("create", "chocolate");
     public static final TagKey<Fluid> CHOCOLATE_TAG =
@@ -55,16 +53,21 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
             return;
         }
 
+        int stored = getStoredAmount(stack);
+        if (stored < MB_PER_FOOD) {
+            // 储量为空时直接终止后续检查，不再读取饥饿值、不再尝试喂食。
+            return;
+        }
+
         FoodData food = player.getFoodData();
         if (food.getFoodLevel() >= 20 && food.getSaturationLevel() >= 1.0F) {
             return;
         }
 
-        tryFeed(stack, player);
+        tryFeed(stack, player, stored);
     }
 
-    private static void tryFeed(ItemStack stack, Player player) {
-        int stored = getStoredAmount(stack);
+    private static void tryFeed(ItemStack stack, Player player, int stored) {
         if (stored < MB_PER_FOOD) {
             return;
         }
@@ -113,20 +116,17 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
     }
 
     public static int getStoredAmount(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data == null ? 0 : Math.max(0, Math.min(CAPACITY, data.copyTag().getInt(FLUID_KEY)));
+        int amount = stack.getOrDefault(MysteryDynamics.CHOCOLATE_AMOUNT.get(), 0);
+        return Math.max(0, Math.min(CAPACITY, amount));
     }
 
     public static void setStoredAmount(ItemStack stack, int amount) {
         int clamped = Math.max(0, Math.min(CAPACITY, amount));
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        CompoundTag tag = data == null ? new CompoundTag() : data.copyTag();
         if (clamped <= 0) {
-            tag.remove(FLUID_KEY);
+            stack.remove(MysteryDynamics.CHOCOLATE_AMOUNT.get());
         } else {
-            tag.putInt(FLUID_KEY, clamped);
+            stack.set(MysteryDynamics.CHOCOLATE_AMOUNT.get(), clamped);
         }
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     public static final class FluidHandler implements IFluidHandlerItem {
