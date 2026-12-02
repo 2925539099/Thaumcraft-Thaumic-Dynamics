@@ -1,0 +1,40 @@
+{
+  "key": "REUSABLE_SELF_HEATING_FOOD_JAR",
+  "order": 28,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 4,
+  "row": -1,
+  "complexity": 1,
+  "warp": 0,
+  "parents": [
+    "FOCUSFIRE"
+  ],
+  "parents_hidden": [],
+  "siblings": [],
+  "flags": [],
+  "text_pages": [
+    "mystery_dynamics.research.reusable_food_jar.text"
+  ],
+  "item": "mystery_dynamics:reusable_self_heating_food_jar",
+  "aspects": [
+    {
+      "aspect": "ignis",
+      "amount": 6
+    },
+    {
+      "aspect": "instrumentum",
+      "amount": 4
+    },
+    {
+      "aspect": "fames",
+      "amount": 4
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.reusable_food_jar.text",
+      "source": "mystery_dynamics.research.reusable_food_jar.text"
+    }
+  ]
+}
