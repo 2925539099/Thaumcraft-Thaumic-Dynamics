@@ -11,7 +11,9 @@
   ],
   "parents_hidden": [],
   "siblings": [],
-  "flags": [],
+  "flags": [
+    "hidden"
+  ],
   "text_pages": [
     "mystery_dynamics.research.reusable_food_jar.text"
   ],
@@ -35,6 +37,10 @@
       "type": "TEXT",
       "text": "mystery_dynamics.research.reusable_food_jar.text",
       "source": "mystery_dynamics.research.reusable_food_jar.text"
+    },
+    {
+      "type": "ARCANE",
+      "source": "REUSABLE_SELF_HEATING_FOOD_JAR"
     }
   ]
 }

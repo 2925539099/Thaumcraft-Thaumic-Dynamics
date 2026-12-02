@@ -366,6 +366,25 @@ public final class ThaumcraftRecipes {
                 rawFish,
                 thaumium, thaumium, thaumium, thaumium, thaumium,
                 airShard, airShard, new ItemStack(Items.COD), new ItemStack(Items.FEATHER)));
+
+        // 复用型自加热流食壶：黄铜板 / 干海带 / 黄铜板
+        //                     神秘锭 / 火之碎片 / 神秘锭
+        //                     黄铜板 / 神秘锭 / 黄铜板
+        arcane(
+                "REUSABLE_SELF_HEATING_FOOD_JAR",
+                new ItemStack(MysteryDynamics.REUSABLE_SELF_HEATING_FOOD_JAR.get()),
+                new AspectList()
+                        .add(Aspect.AIR, 25)
+                        .add(Aspect.FIRE, 25)
+                        .add(Aspect.WATER, 25)
+                        .add(Aspect.EARTH, 25)
+                        .add(Aspect.ORDER, 25)
+                        .add(Aspect.ENTROPY, 25),
+                "ABA", "CDC", "ACA",
+                'A', stack("create", "brass_sheet"),
+                'B', new ItemStack(Items.DRIED_KELP),
+                'C', thaumium,
+                'D', stack("thaumcraft", "fire_shard"));
     }
 
     /** 书页居中显示（图案补到 3 格宽），合成时仍允许左右平移。 */
