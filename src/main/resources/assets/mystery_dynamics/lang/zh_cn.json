@@ -180,5 +180,6 @@
   "mystery_dynamics.research.traveler_boots.text": "平心而论，传统的旅行者之靴确实是个不错的设计——胜在便宜。但对于需要直面武装冲突的安保队伍和外派工程队而言，那层薄薄的皮革在防护力上实在有些不够看。<BR><BR>为此，你对其进行了一次彻头彻尾的改良。你用坚固的神秘锭底替代了脆弱的皮革鞋面，并额外融入了大量的素材来抵消材质更换所导致的机动力折损。成品不仅保留了标志性的迅捷步幅与跨越能力，防御性能更是远胜从前。<BR><BR>最令人惊喜的意外收获在于：这双战靴能够与神秘要塞套装产生共鸣，将整套护甲的防御力再度推向一个新的台阶。",
   "item.mystery_dynamics.reusable_self_heating_food_jar": "复用型自加热流食壶",
   "tooltip.mystery_dynamics.reusable_food_jar": "巧克力：%s / %s mB",
-  "tooltip.mystery_dynamics.reusable_food_jar.rate": "每 40 mB 恢复 1 点饥饿值与 1 点饱和度"
+  "tooltip.mystery_dynamics.reusable_food_jar.rate": "每 40 mB 恢复 1 点饥饿值与 1 点饱和度",
+  "tooltip.mystery_dynamics.reusable_food_jar.saturation": "饥饿值已满时，每 20 mB 恢复 1 点饱和度（上限 5 点）"
 }

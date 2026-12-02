@@ -33,6 +33,8 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
 
     public static final int CAPACITY = 8000;
     public static final int MB_PER_FOOD = 40;
+    public static final int MB_PER_SATURATION = 20;
+    public static final float SATURATION_TARGET = 5.0F;
     private static final ResourceLocation CHOCOLATE_ID =
             ResourceLocation.fromNamespaceAndPath("create", "chocolate");
     public static final TagKey<Fluid> CHOCOLATE_TAG =
@@ -54,13 +56,13 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
         }
 
         int stored = getStoredAmount(stack);
-        if (stored < MB_PER_FOOD) {
+        if (stored < MB_PER_SATURATION) {
             // 储量为空时直接终止后续检查，不再读取饥饿值、不再尝试喂食。
             return;
         }
 
         FoodData food = player.getFoodData();
-        if (food.getFoodLevel() >= 20 && food.getSaturationLevel() >= 1.0F) {
+        if (food.getFoodLevel() >= 20 && food.getSaturationLevel() >= SATURATION_TARGET) {
             return;
         }
 
@@ -68,25 +70,35 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
     }
 
     private static void tryFeed(ItemStack stack, Player player, int stored) {
-        if (stored < MB_PER_FOOD) {
-            return;
-        }
-
         FoodData food = player.getFoodData();
         int hungerMissing = Math.max(0, 20 - food.getFoodLevel());
-        int saturationMissing = (int) Math.ceil(Math.max(0.0F, 1.0F - food.getSaturationLevel()));
-        int units = Math.max(hungerMissing, saturationMissing);
+        int saturationMissing = (int) Math.ceil(Math.max(0.0F, SATURATION_TARGET - food.getSaturationLevel()));
+        if (hungerMissing <= 0 && saturationMissing <= 0) {
+            return;
+        }
+
+        int units;
+        int costPerUnit;
+        if (hungerMissing <= 0) {
+            // 饥饿值已满，只补饱和度：每 20 mB 补 1 点。
+            units = saturationMissing;
+            costPerUnit = MB_PER_SATURATION;
+        } else {
+            // 补饥饿时同时补 1 点饱和度：每 40 mB 一组。
+            units = Math.max(hungerMissing, saturationMissing);
+            costPerUnit = MB_PER_FOOD;
+        }
         if (units <= 0) {
             return;
         }
 
-        units = Math.min(units, stored / MB_PER_FOOD);
+        units = Math.min(units, stored / costPerUnit);
         if (units <= 0) {
             return;
         }
 
-        setStoredAmount(stack, stored - units * MB_PER_FOOD);
-        // eat(units, 0.5) 增加 units 点饱和度和 units 点饥饿值。
+        setStoredAmount(stack, stored - units * costPerUnit);
+        // eat(n, 0.5) 增加 n 点饱和度和 n 点饥饿值，饥饿值上限由原版 FoodData 处理。
         food.eat(units, 0.5F);
     }
 
@@ -97,6 +109,8 @@ public class ReusableSelfHeatingFoodJarItem extends Item {
                         getStoredAmount(stack), CAPACITY)
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("tooltip.mystery_dynamics.reusable_food_jar.rate")
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.mystery_dynamics.reusable_food_jar.saturation")
                 .withStyle(ChatFormatting.GRAY));
     }
 
