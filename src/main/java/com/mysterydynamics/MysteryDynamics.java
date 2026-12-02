@@ -33,6 +33,7 @@ import com.mysterydynamics.compat.LargeCentrifugeConstruct;
 import com.mysterydynamics.item.HighPressureLauncherItem;
 import com.mysterydynamics.item.NeriidsProtectionItem;
 import com.mysterydynamics.item.RevealingEngineerGogglesItem;
+import com.mysterydynamics.item.ReusableSelfHeatingFoodJarItem;
 import com.mysterydynamics.item.TravelerBootsItem;
 import com.mysterydynamics.villager.ModVillagers;
 import com.simibubi.create.api.stress.BlockStressValues;
@@ -318,6 +319,12 @@ public class MysteryDynamics {
                     () -> new TravelerBootsItem(
                             new Item.Properties().stacksTo(1).durability(440).rarity(Rarity.RARE)));
 
+    // ---- 复用型自加热流食壶：8000 mB 巧克力，自动补充饥饿与饱和度 ----
+    public static final DeferredItem<ReusableSelfHeatingFoodJarItem> REUSABLE_SELF_HEATING_FOOD_JAR =
+            ITEMS.register("reusable_self_heating_food_jar",
+                    () -> new ReusableSelfHeatingFoodJarItem(
+                            new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
     // ---- 高压动力发射器：暂用土豆加农炮的全部数据 ----
     public static final DeferredItem<HighPressureLauncherItem> HIGH_PRESSURE_LAUNCHER =
             ITEMS.register("high_pressure_launcher",
@@ -401,6 +408,7 @@ public class MysteryDynamics {
                         output.accept(REVEALING_ENGINEER_GOGGLES.get());
                         output.accept(NERIIDS_PROTECTION.get());
                         output.accept(TRAVELER_BOOTS.get());
+                        output.accept(REUSABLE_SELF_HEATING_FOOD_JAR.get());
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
@@ -619,6 +627,9 @@ public class MysteryDynamics {
                 (level, pos, state, blockEntity, side) -> findBoilerTank(level, pos),
                 INFERNAL_BOILER_CASING.get(), INFERNAL_BOILER_SHELL.get(),
                 INFERNAL_BOILER_FACE.get());
+        event.registerItem(Capabilities.FluidHandler.ITEM,
+                (stack, context) -> new ReusableSelfHeatingFoodJarItem.FluidHandler(stack),
+                REUSABLE_SELF_HEATING_FOOD_JAR.get());
         if (ModList.get().isLoaded("thaumcraft")) {
             event.registerBlockEntity(EssentiaCapabilities.TRANSPORT,
                     ESSENTIA_INTEGRATION_BE.get(), (be, side) -> be);
