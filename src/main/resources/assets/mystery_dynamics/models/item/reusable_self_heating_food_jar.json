@@ -483,16 +483,6 @@
             21
           ]
         }
-      },
-      "rotation": {
-        "origin": [
-          6.75,
-          1.75,
-          12
-        ],
-        "axis": "x",
-        "angle": -2.5,
-        "rescale": false
       }
     }
   ],
