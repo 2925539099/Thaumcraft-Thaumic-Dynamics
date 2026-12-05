@@ -26,6 +26,8 @@ import com.mysterydynamics.block.EssentiaIntegrationStationBlock;
 import com.mysterydynamics.block.ReinforcedEssentiaTankBlock;
 import com.mysterydynamics.block.ReinforcedEssentiaTankBlockEntity;
 import com.mysterydynamics.block.StationBlock;
+import com.mysterydynamics.block.MatrixHubBlock;
+import com.mysterydynamics.item.MatrixHubItem;
 import com.mysterydynamics.block.RedstoneEngineBlockEntity;
 import com.mysterydynamics.compat.InfernalBoilerConstruct;
 import com.mysterydynamics.compat.InfernalBoilerStructure;
@@ -35,6 +37,7 @@ import com.mysterydynamics.item.NeriidsProtectionItem;
 import com.mysterydynamics.item.RevealingEngineerGogglesItem;
 import com.mysterydynamics.item.ReusableSelfHeatingFoodJarItem;
 import com.mysterydynamics.item.TravelerBootsItem;
+import com.mysterydynamics.mixin.BlockEntityTypeAccessor;
 import com.mysterydynamics.villager.ModVillagers;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
@@ -62,6 +65,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -82,10 +86,13 @@ import thaumcraft.api.aspects.EssentiaCapabilities;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchBookApi;
 import thaumcraft.api.research.ResearchRecipePageRegistry;
+import thaumcraft.common.registry.TCBlockEntityTypes;
 import thaumcraft.common.registry.TCItems;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Thaumcraft: 神秘动力学（Thaumic Dynamics）。
@@ -160,6 +167,23 @@ public class MysteryDynamics {
     /** 炼狱锅炉 3×3×3 主体，继承 Create 流体储罐。 */
     public static final DeferredBlock<InfernalBoilerBlock> INFERNAL_BOILER = BLOCKS.register(
             "infernal_boiler", () -> new InfernalBoilerBlock(infernalBoilerProperties()));
+
+    // ---- 矩阵枢纽：复用神秘时代符文矩阵方块实体 ----
+    public static final DeferredBlock<MatrixHubBlock> MATRIX_HUB = BLOCKS.register(
+            "matrix_hub",
+            () -> new MatrixHubBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion(), false));
+
+    public static final DeferredBlock<MatrixHubBlock> MATRIX_HUB_REVERSED = BLOCKS.register(
+            "matrix_hub_reversed",
+            () -> new MatrixHubBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion(), true));
 
     /** 炼狱锅炉正面观察窗；超频时显示超级燃烧层。 */
     public static final DeferredBlock<InfernalBoilerFaceBlock> INFERNAL_BOILER_FACE = BLOCKS.register(
@@ -250,6 +274,10 @@ public class MysteryDynamics {
     public static final DeferredItem<BlockItem> REDSTONE_ENGINE_ITEM = ITEMS.registerSimpleBlockItem(REDSTONE_ENGINE);
     public static final DeferredItem<BlockItem> INFERNAL_BOILER_ITEM = ITEMS.registerSimpleBlockItem(INFERNAL_BOILER);
     public static final DeferredItem<BlockItem> INFERNAL_BOILER_FACE_ITEM = ITEMS.registerSimpleBlockItem(INFERNAL_BOILER_FACE);
+    public static final DeferredItem<MatrixHubItem> MATRIX_HUB_ITEM = ITEMS.register(
+            "matrix_hub", () -> new MatrixHubItem(MATRIX_HUB.get(), new Item.Properties()));
+    public static final DeferredItem<MatrixHubItem> MATRIX_HUB_REVERSED_ITEM = ITEMS.register(
+            "matrix_hub_reversed", () -> new MatrixHubItem(MATRIX_HUB_REVERSED.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> ARCANE_TURBINE_ITEM = ITEMS.registerSimpleBlockItem(ARCANE_TURBINE);
     public static final DeferredItem<BlockItem> MECHANIST_WORKSTATION_ITEM =
             ITEMS.registerSimpleBlockItem(MECHANIST_WORKSTATION);
@@ -418,6 +446,8 @@ public class MysteryDynamics {
                         output.accept(NERIIDS_PROTECTION.get());
                         output.accept(TRAVELER_BOOTS.get());
                         output.accept(REUSABLE_SELF_HEATING_FOOD_JAR.get());
+                        output.accept(MATRIX_HUB_ITEM.get());
+                        output.accept(MATRIX_HUB_REVERSED_ITEM.get());
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
@@ -648,8 +678,18 @@ public class MysteryDynamics {
         }
     }
 
+    private static void registerMatrixHubToTcType() {
+        BlockEntityType<?> type = TCBlockEntityTypes.INFUSION_MATRIX.get();
+        BlockEntityTypeAccessor accessor = (BlockEntityTypeAccessor) (Object) type;
+        Set<Block> validBlocks = new HashSet<>(accessor.mysterydynamics$getValidBlocks());
+        validBlocks.add(MATRIX_HUB.get());
+        validBlocks.add(MATRIX_HUB_REVERSED.get());
+        accessor.mysterydynamics$setValidBlocks(validBlocks);
+    }
+
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            registerMatrixHubToTcType();
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                     com.mysterydynamics.block.EssentiaIntegrationStructure::onBreak);
             // 高压动力发射器沿用土豆加农炮的 Shift 概要，但移除蔬菜那句。

@@ -8,7 +8,8 @@
     "BoilerDataMixin",
     "PotatoCannonItemMixin",
     "PotatoCannonAmmoMixin",
-    "FortressArmorItemMixin"
+    "FortressArmorItemMixin",
+    "BlockEntityTypeAccessor"
   ],
   "client": [
     "ThaumonomiconPagePlanMixin",

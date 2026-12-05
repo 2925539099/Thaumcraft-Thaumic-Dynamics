@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -23,6 +24,7 @@ import java.util.List;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchBookApi;
+import thaumcraft.common.registry.TCBlockEntityTypes;
 
 /** 客户端注册（专用服务器不会加载本类）。 */
 @EventBusSubscriber(modid = MysteryDynamics.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -74,8 +76,9 @@ public final class ClientEvents {
                 PotatoCannonItemRenderer.DECORATOR);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(TCBlockEntityTypes.INFUSION_MATRIX.get(), MatrixHubRenderer::new);
         event.registerBlockEntityRenderer(MysteryDynamics.REDSTONE_ENGINE_BE.get(), RedstoneEngineRenderer::new);
         event.registerBlockEntityRenderer(MysteryDynamics.INFERNAL_BOILER_BE.get(),
                 InfernalBoilerRenderer::new);
