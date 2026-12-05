@@ -94,7 +94,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
                                      float ticks, float startup, boolean active, int instability,
                                      int craftCount, boolean crafting, int clientCraftingTicks) {
         // 外层：符文矩阵2（反转），大的反向矩阵，无 HALO
-        drawOuterMesh(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active, instability, craftCount, 255, 255, 255, 255, false);
+        drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active, instability, craftCount, 0.25F, 0.45F, true, 255, 255, 255, 255, 0);
         // 内层：正常符文矩阵，小的正向矩阵，提供 HALO
         drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
                 instability, craftCount, 0.094F, 0.1375F, false, 255, 255, 255, 255, 0);
@@ -103,7 +103,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
             VertexConsumer glow = buffer.getBuffer(GLOW);
             int alpha = Mth.clamp((int) (180.0F + 60.0F
                     * Mth.sin((ticks + craftCount * 4.0F) * 0.18F)), 100, 255);
-            drawOuterMesh(poseStack, glow, 0xF000F0, ticks, startup, true, instability, craftCount, 204, 26, 255, alpha, true);
+            drawRing(poseStack, glow, 0xF000F0, ticks, startup, true, instability, craftCount, 0.25F, 0.45F, true, alpha, 32, 204, 26, 255);
             drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
                     instability, craftCount, 0.094F, 0.1375F, false, alpha, 32, 204, 26, 255);
             if (buffer instanceof MultiBufferSource.BufferSource batching) {
