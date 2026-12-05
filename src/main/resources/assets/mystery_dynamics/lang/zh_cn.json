@@ -185,6 +185,5 @@
   "tc.research_name.REUSABLE_SELF_HEATING_FOOD_JAR": "复用型自加热流食壶",
   "tc.research_text.REUSABLE_SELF_HEATING_FOOD_JAR": "速食主义",
   "mystery_dynamics.research.reusable_food_jar.text": "法杖核心对魔力碎片的应用给了你不少的灵感，至少你的茶终于再也不会变凉了。<BR><BR>为了进一步验证这个思路，你做了一批内置火之碎片的水壶作为福利，并借此收集一些测试数据。<BR><BR>§m无视掉那些DIY成冰镇酒壶的家伙。§r<BR><BR>在回收了充足的数据后，你对其进行了一些改进，使其作为液态巧克力的专用容器，并作为野外物资配给来发放到那些污染严重的地方。<BR><BR>诚然，没人喜欢巧克力那腻人的口感，但是在腐化之地里面也没得选。",
-  "block.mystery_dynamics.matrix_hub": "矩阵枢纽",
-  "block.mystery_dynamics.matrix_hub_reversed": "符文矩阵2（反转）"
+  "block.mystery_dynamics.matrix_hub": "矩阵枢纽"
 }

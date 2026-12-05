@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 import thaumcraft.client.renderers.blockentity.InfusionMatrixBlockEntityRenderer;
@@ -27,8 +26,8 @@ import java.util.Random;
 /**
  * 矩阵枢纽渲染器。
  *
- * <p>普通矩阵枢纽完全复刻符文矩阵的 BASE + GLOW + HALO；
- * 符文矩阵2（反转）使用反向的 Y 轴旋转，并关闭 HALO。</p>
+ * <p>一个方块内部绘制两层矩阵：外层是正常方向的矩阵，内层是反转的小矩阵。
+ * 外层有 BASE + GLOW + HALO；内层只有 BASE + GLOW，不绘制 HALO。</p>
  */
 public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatrixBlockEntity> {
 
@@ -72,34 +71,60 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
     @Override
     public void render(InfusionMatrixBlockEntity matrix, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        BlockState state = matrix.getBlockState();
-        boolean hub = state.is(MysteryDynamics.MATRIX_HUB.get())
-                || state.is(MysteryDynamics.MATRIX_HUB_REVERSED.get());
-        if (!hub) {
+        if (!matrix.getBlockState().is(MysteryDynamics.MATRIX_HUB.get())) {
             vanilla.render(matrix, partialTick, poseStack, buffer, packedLight, packedOverlay);
             return;
         }
 
         Entity camera = Minecraft.getInstance().getCameraEntity();
         float ticks = (camera == null ? 0.0F : (float) camera.tickCount) + partialTick;
-        boolean reversed = state.is(MysteryDynamics.MATRIX_HUB_REVERSED.get());
-        boolean halo = !reversed;
         renderMatrix(poseStack, buffer, packedLight, ticks, matrix.startUp(), matrix.active(),
                 matrix.instability(), matrix.craftCount(), matrix.crafting(),
-                matrix.clientCraftingTicks(), reversed, halo);
+                matrix.clientCraftingTicks());
     }
 
-    /** 物品渲染入口：不激活、不注魔，只画静态 BASE。 */
+    /** 物品渲染入口。 */
     public static void renderItem(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
-                                  boolean reversed) {
-        renderMatrix(poseStack, buffer, packedLight, 0.0F, 0.0F, false,
-                0, 0, false, 0, reversed, false);
+                                  boolean ignoredReversed) {
+        renderMatrix(poseStack, buffer, packedLight, 0.0F, 0.0F,
+                false, 0, 0, false, 0);
     }
 
     private static void renderMatrix(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                                      float ticks, float startup, boolean active, int instability,
-                                     int craftCount, boolean crafting, int clientCraftingTicks,
-                                     boolean reversed, boolean halo) {
+                                     int craftCount, boolean crafting, int clientCraftingTicks) {
+        // 外层正常矩阵
+        drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
+                instability, craftCount, 0.35F, 0.28F, false, 255);
+        // 内层反转矩阵
+        drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
+                instability, craftCount, 0.12F, 0.15F, true, 255);
+
+        if (active) {
+            VertexConsumer glow = buffer.getBuffer(GLOW);
+            int alpha = Mth.clamp((int) (180.0F + 60.0F
+                    * Mth.sin((ticks + craftCount * 4.0F) * 0.18F)), 100, 255);
+            drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
+                    instability, craftCount, 0.35F, 0.28F, false, alpha);
+            drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
+                    instability, craftCount, 0.12F, 0.15F, true, alpha);
+            if (buffer instanceof MultiBufferSource.BufferSource batching) {
+                batching.endBatch(GLOW);
+            }
+        }
+
+        if (crafting && clientCraftingTicks > 0) {
+            renderHalo(poseStack, buffer, clientCraftingTicks);
+            if (buffer instanceof MultiBufferSource.BufferSource batching) {
+                batching.endBatch(HALO);
+            }
+        }
+    }
+
+    private static void drawRing(PoseStack poseStack, VertexConsumer consumer, int packedLight,
+                                 float ticks, float startup, boolean active, int instability,
+                                 int craftCount, float offset, float scale, boolean reversed,
+                                 int alpha) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
         float direction = reversed ? -1.0F : 1.0F;
@@ -107,70 +132,40 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
         poseStack.mulPose(Axis.XP.rotationDegrees(35.0F * startup));
         poseStack.mulPose(Axis.ZP.rotationDegrees(45.0F * startup));
 
-        VertexConsumer base = buffer.getBuffer(BASE);
         for (int x = 0; x < 2; x++) {
             for (int y = 0; y < 2; y++) {
                 for (int z = 0; z < 2; z++) {
-                    cube(poseStack, base, x, y, z, active, ticks, startup, instability, craftCount,
-                            reversed, 0.45F, 0.5F, 255, 255, 255, 255, packedLight);
-                }
-            }
-        }
-
-        if (active) {
-            VertexConsumer glow = buffer.getBuffer(GLOW);
-            int alpha = (int) (180.0F + 60.0F * Mth.sin((ticks + craftCount * 4.0F) * 0.18F));
-            alpha = Mth.clamp(alpha, 100, 255);
-            for (int x = 0; x < 2; x++) {
-                for (int y = 0; y < 2; y++) {
-                    for (int z = 0; z < 2; z++) {
-                        cube(poseStack, glow, x, y, z, true, ticks, startup, instability, craftCount,
-                                reversed, 0.45F, 0.505F, 204, 26, 255, alpha, 0xF000F0);
+                    poseStack.pushPose();
+                    float ox = x == 0 ? -offset : offset;
+                    float oy = y == 0 ? -offset : offset;
+                    float oz = z == 0 ? -offset : offset;
+                    if (active) {
+                        ox += InfusionMatrixHaloAnimation.cubeOffset(
+                                ticks, startup, instability, craftCount, 0, x);
+                        oy += InfusionMatrixHaloAnimation.cubeOffset(
+                                ticks, startup, instability, craftCount, 1, y);
+                        oz += InfusionMatrixHaloAnimation.cubeOffset(
+                                ticks, startup, instability, craftCount, 2, z);
                     }
+                    poseStack.translate(ox, oy, oz);
+                    if (x > 0) {
+                        poseStack.mulPose(Axis.XP.rotationDegrees(direction * 90.0F));
+                    }
+                    if (y > 0) {
+                        poseStack.mulPose(Axis.YP.rotationDegrees(direction * 90.0F));
+                    }
+                    if (z > 0) {
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(direction * 90.0F));
+                    }
+                    poseStack.scale(scale, scale, scale);
+                    MatrixHubRenderHelper.renderBox(consumer, poseStack.last(),
+                            -0.5F, -0.5F, -0.5F, 0.5F, 0.5F, 0.5F,
+                            0, 0, 16, 16, 16, 64.0F, 64.0F,
+                            packedLight, 255, 255, 255, alpha);
+                    poseStack.popPose();
                 }
             }
-            if (buffer instanceof MultiBufferSource.BufferSource batching) {
-                batching.endBatch(GLOW);
-            }
         }
-
-        if (halo && crafting && clientCraftingTicks > 0) {
-            renderHalo(poseStack, buffer, clientCraftingTicks);
-            if (buffer instanceof MultiBufferSource.BufferSource batching) {
-                batching.endBatch(HALO);
-            }
-        }
-        poseStack.popPose();
-    }
-
-    private static void cube(PoseStack poseStack, VertexConsumer consumer, int x, int y, int z,
-                             boolean active, float ticks, float startup, int instability, int craftCount,
-                             boolean reversed, float scale, float boxSize,
-                             int red, int green, int blue, int alpha, int packedLight) {
-        poseStack.pushPose();
-        float ox = x == 0 ? -0.25F : 0.25F;
-        float oy = y == 0 ? -0.25F : 0.25F;
-        float oz = z == 0 ? -0.25F : 0.25F;
-        if (active) {
-            ox += InfusionMatrixHaloAnimation.cubeOffset(ticks, startup, instability, craftCount, 0, x);
-            oy += InfusionMatrixHaloAnimation.cubeOffset(ticks, startup, instability, craftCount, 1, y);
-            oz += InfusionMatrixHaloAnimation.cubeOffset(ticks, startup, instability, craftCount, 2, z);
-        }
-        poseStack.translate(ox, oy, oz);
-        float direction = reversed ? -1.0F : 1.0F;
-        if (x > 0) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(direction * 90.0F));
-        }
-        if (y > 0) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(direction * 90.0F));
-        }
-        if (z > 0) {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(direction * 90.0F));
-        }
-        poseStack.scale(scale, scale, scale);
-        MatrixHubRenderHelper.renderBox(consumer, poseStack.last(),
-                -boxSize, -boxSize, -boxSize, boxSize, boxSize, boxSize,
-                0, 0, 16, 16, 16, 64.0F, 64.0F, packedLight, red, green, blue, alpha);
         poseStack.popPose();
     }
 

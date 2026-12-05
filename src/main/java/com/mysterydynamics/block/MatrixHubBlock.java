@@ -28,15 +28,8 @@ public class MatrixHubBlock extends Block implements EntityBlock {
 
     private static final VoxelShape SHAPE = Block.box(3.0, 3.0, 3.0, 13.0, 13.0, 13.0);
 
-    private final boolean reversed;
-
-    public MatrixHubBlock(Properties properties, boolean reversed) {
+    public MatrixHubBlock(Properties properties) {
         super(properties);
-        this.reversed = reversed;
-    }
-
-    public boolean isReversed() {
-        return reversed;
     }
 
     @Override

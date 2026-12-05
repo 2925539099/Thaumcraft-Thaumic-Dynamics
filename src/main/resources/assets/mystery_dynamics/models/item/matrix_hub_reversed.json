@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:builtin/entity",
-  "gui_light": "side",
-  "textures": {
-    "particle": "mystery_dynamics:block/matrix_hub"
-  }
-}

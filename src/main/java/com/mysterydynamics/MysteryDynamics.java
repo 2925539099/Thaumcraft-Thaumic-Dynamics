@@ -175,15 +175,7 @@ public class MysteryDynamics {
                     .mapColor(MapColor.METAL)
                     .strength(3.0F, 6.0F)
                     .sound(SoundType.METAL)
-                    .noOcclusion(), false));
-
-    public static final DeferredBlock<MatrixHubBlock> MATRIX_HUB_REVERSED = BLOCKS.register(
-            "matrix_hub_reversed",
-            () -> new MatrixHubBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(3.0F, 6.0F)
-                    .sound(SoundType.METAL)
-                    .noOcclusion(), true));
+                    .noOcclusion()));
 
     /** 炼狱锅炉正面观察窗；超频时显示超级燃烧层。 */
     public static final DeferredBlock<InfernalBoilerFaceBlock> INFERNAL_BOILER_FACE = BLOCKS.register(
@@ -276,8 +268,6 @@ public class MysteryDynamics {
     public static final DeferredItem<BlockItem> INFERNAL_BOILER_FACE_ITEM = ITEMS.registerSimpleBlockItem(INFERNAL_BOILER_FACE);
     public static final DeferredItem<MatrixHubItem> MATRIX_HUB_ITEM = ITEMS.register(
             "matrix_hub", () -> new MatrixHubItem(MATRIX_HUB.get(), new Item.Properties()));
-    public static final DeferredItem<MatrixHubItem> MATRIX_HUB_REVERSED_ITEM = ITEMS.register(
-            "matrix_hub_reversed", () -> new MatrixHubItem(MATRIX_HUB_REVERSED.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> ARCANE_TURBINE_ITEM = ITEMS.registerSimpleBlockItem(ARCANE_TURBINE);
     public static final DeferredItem<BlockItem> MECHANIST_WORKSTATION_ITEM =
             ITEMS.registerSimpleBlockItem(MECHANIST_WORKSTATION);
@@ -447,7 +437,6 @@ public class MysteryDynamics {
                         output.accept(TRAVELER_BOOTS.get());
                         output.accept(REUSABLE_SELF_HEATING_FOOD_JAR.get());
                         output.accept(MATRIX_HUB_ITEM.get());
-                        output.accept(MATRIX_HUB_REVERSED_ITEM.get());
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
@@ -683,7 +672,6 @@ public class MysteryDynamics {
         BlockEntityTypeAccessor accessor = (BlockEntityTypeAccessor) (Object) type;
         Set<Block> validBlocks = new HashSet<>(accessor.mysterydynamics$getValidBlocks());
         validBlocks.add(MATRIX_HUB.get());
-        validBlocks.add(MATRIX_HUB_REVERSED.get());
         accessor.mysterydynamics$setValidBlocks(validBlocks);
     }
 
