@@ -78,11 +78,15 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
         }
     }
 
+    private static boolean LOGGED;
+
     public static boolean renderHub(InfusionMatrixBlockEntity matrix, float partialTick, PoseStack poseStack,
                                     MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (!matrix.getBlockState().is(MysteryDynamics.MATRIX_HUB.get())) {
+            if (!LOGGED) { LOGGED = true; System.out.println("[MATRIXHUB] not hub state=" + matrix.getBlockState()); }
             return false;
         }
+        if (!LOGGED) { LOGGED = true; System.out.println("[MATRIXHUB] rendering custom"); }
         Entity camera = Minecraft.getInstance().getCameraEntity();
         float ticks = (camera == null ? 0.0F : (float) camera.tickCount) + partialTick;
         renderMatrix(poseStack, buffer, packedLight, ticks, matrix.startUp(), matrix.active(),
