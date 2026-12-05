@@ -23,8 +23,11 @@ final class MatrixHubRendererHooks {
             var dispatcher = minecraft.getBlockEntityRenderDispatcher();
             Field field = dispatcher.getClass().getDeclaredField("renderers");
             field.setAccessible(true);
-            Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers =
+            @SuppressWarnings("unchecked")
+            Map<BlockEntityType<?>, BlockEntityRenderer<?>> current =
                     (Map<BlockEntityType<?>, BlockEntityRenderer<?>>) field.get(dispatcher);
+            Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers =
+                    new java.util.HashMap<>(current);
             var context = new BlockEntityRendererProvider.Context(
                     dispatcher,
                     minecraft.getBlockRenderer(),
@@ -33,6 +36,7 @@ final class MatrixHubRendererHooks {
                     minecraft.getEntityModels(),
                     minecraft.font);
             renderers.put(TCBlockEntityTypes.INFUSION_MATRIX.get(), new MatrixHubRenderer(context));
+            field.set(dispatcher, renderers);
         } catch (Throwable throwable) {
             throw new RuntimeException("Unable to install matrix hub renderer", throwable);
         }
