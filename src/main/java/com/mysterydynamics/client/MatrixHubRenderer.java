@@ -34,6 +34,8 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "textures/models/matrix_hub.png");
     private static final RenderType BASE = RenderType.entityCutoutNoCull(TEXTURE);
+    private static final ResourceLocation GLOW_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "textures/models/matrix_hub_glow.png");
     private static final RenderType GLOW = RenderType.create(
             "mystery_dynamics_matrix_hub_glow",
             DefaultVertexFormat.NEW_ENTITY,
@@ -41,7 +43,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
             1536, true, true,
             RenderType.CompositeState.builder()
                     .setShaderState(RenderStateShard.RENDERTYPE_EYES_SHADER)
-                    .setTextureState(new RenderStateShard.TextureStateShard(TEXTURE, false, false))
+                    .setTextureState(new RenderStateShard.TextureStateShard(GLOW_TEXTURE, false, false))
                     .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
                     .setCullState(RenderStateShard.NO_CULL)
@@ -76,13 +78,11 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
         }
     }
 
-    /** 由 Mixin 和自定义 BER 共用；返回 false 表示不是矩阵枢纽。 */
     public static boolean renderHub(InfusionMatrixBlockEntity matrix, float partialTick, PoseStack poseStack,
                                     MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (!matrix.getBlockState().is(MysteryDynamics.MATRIX_HUB.get())) {
             return false;
         }
-
         Entity camera = Minecraft.getInstance().getCameraEntity();
         float ticks = (camera == null ? 0.0F : (float) camera.tickCount) + partialTick;
         renderMatrix(poseStack, buffer, packedLight, ticks, matrix.startUp(), matrix.active(),
@@ -102,7 +102,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
                                      float ticks, float startup, boolean active, int instability,
                                      int craftCount, boolean crafting, int clientCraftingTicks) {
         // 外层：符文矩阵2（反转），大的反向矩阵，无 HALO
-        drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active, instability, craftCount, 0.25F, 0.45F, true, 255, 255, 255, 255, 0);
+        drawOuterMesh(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active, instability, craftCount, 255, 255, 255, 255, false);
         // 内层：正常符文矩阵，小的正向矩阵，提供 HALO
         drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
                 instability, craftCount, 0.094F, 0.1375F, false, 255, 255, 255, 255, 0);
@@ -111,9 +111,9 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
             VertexConsumer glow = buffer.getBuffer(GLOW);
             int alpha = Mth.clamp((int) (180.0F + 60.0F
                     * Mth.sin((ticks + craftCount * 4.0F) * 0.18F)), 100, 255);
-            drawRing(poseStack, glow, 0xF000F0, ticks, startup, true, instability, craftCount, 0.25F, 0.45F, true, alpha, 32, 204, 26, 255);
+            drawOuterMesh(poseStack, glow, 0xF000F0, ticks, startup, true, instability, craftCount, 204, 26, 255, alpha, true);
             drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
-                    instability, craftCount, 0.094F, 0.1375F, false, alpha, 32, 204, 26, 255);
+                    instability, craftCount, 0.094F, 0.1375F, false, alpha, 0, 204, 26, 255);
             if (buffer instanceof MultiBufferSource.BufferSource batching) {
                 batching.endBatch(GLOW);
             }
@@ -142,14 +142,13 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
             poseStack.translate(0.0F, bob, 0.0F);
         }
         PoseStack.Pose pose = poseStack.last();
-        float vOffset = glow ? 0.5F : 0.0F;
         for (int i = 0; i < MatrixHubMesh.FACE_COUNT; i++) {
             float[] p = MatrixHubMesh.POSITIONS[i];
             float[] uv = MatrixHubMesh.UVS[i];
             for (int v = 0; v < 4; v++) {
                 consumer.addVertex(pose, p[v * 3], p[v * 3 + 1], p[v * 3 + 2])
                         .setColor(red, green, blue, alpha)
-                        .setUv(uv[v * 2], (uv[v * 2 + 1] + vOffset) % 1.0F)
+                        .setUv(uv[v * 2], uv[v * 2 + 1])
                         .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
                         .setLight(packedLight)
                         .setNormal(pose, 0.0F, 1.0F, 0.0F);
