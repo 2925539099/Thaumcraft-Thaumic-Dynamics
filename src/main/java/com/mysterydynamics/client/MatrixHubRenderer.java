@@ -106,7 +106,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
                                      float ticks, float startup, boolean active, int instability,
                                      int craftCount, boolean crafting, int clientCraftingTicks) {
         // 外层：符文矩阵2（反转），大的反向矩阵，无 HALO
-        drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active, instability, craftCount, 0.25F, 0.45F, true, 255, 255, 255, 255, 0);
+        drawOuterMesh(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active, instability, craftCount, 255, 255, 255, 255, false);
         // 内层：正常符文矩阵，小的正向矩阵，提供 HALO
         drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
                 instability, craftCount, 0.094F, 0.1375F, false, 255, 255, 255, 255, 0);
@@ -115,7 +115,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
             VertexConsumer glow = buffer.getBuffer(GLOW);
             int alpha = Mth.clamp((int) (180.0F + 60.0F
                     * Mth.sin((ticks + craftCount * 4.0F) * 0.18F)), 100, 255);
-            drawRing(poseStack, glow, 0xF000F0, ticks, startup, true, instability, craftCount, 0.25F, 0.45F, true, alpha, 0, 204, 26, 255);
+            drawOuterMesh(poseStack, glow, 0xF000F0, ticks, startup, true, instability, craftCount, 204, 26, 255, alpha, true);
             drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
                     instability, craftCount, 0.094F, 0.1375F, false, alpha, 0, 204, 26, 255);
             if (buffer instanceof MultiBufferSource.BufferSource batching) {
@@ -149,25 +149,8 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
         for (int i = 0; i < MatrixHubMesh.FACE_COUNT; i++) {
             float[] p = MatrixHubMesh.POSITIONS[i];
             float[] uv = MatrixHubMesh.UVS[i];
-            int element = MatrixHubMesh.FACE_ELEMENT[i];
-            float cx = MatrixHubMesh.CENTERS[element][0];
-            float cy = MatrixHubMesh.CENTERS[element][1];
-            float cz = MatrixHubMesh.CENTERS[element][2];
-            int[] rot = MatrixHubMesh.ROTATIONS[element];
             for (int v = 0; v < 4; v++) {
-                float x = p[v * 3] - cx;
-                float y = p[v * 3 + 1] - cy;
-                float z = p[v * 3 + 2] - cz;
-                float rx = (float) Math.toRadians(-rot[0]);
-                float ry = (float) Math.toRadians(-rot[1]);
-                float rz = (float) Math.toRadians(-rot[2]);
-                float y1 = y * (float) Math.cos(rx) - z * (float) Math.sin(rx);
-                float z1 = y * (float) Math.sin(rx) + z * (float) Math.cos(rx);
-                float x2 = x * (float) Math.cos(ry) + z1 * (float) Math.sin(ry);
-                float z2 = -x * (float) Math.sin(ry) + z1 * (float) Math.cos(ry);
-                float x3 = x2 * (float) Math.cos(rz) - y1 * (float) Math.sin(rz);
-                float y3 = x2 * (float) Math.sin(rz) + y1 * (float) Math.cos(rz);
-                consumer.addVertex(pose, x3 + cx, y3 + cy, z2 + cz)
+                consumer.addVertex(pose, p[v * 3], p[v * 3 + 1], p[v * 3 + 2])
                         .setColor(red, green, blue, alpha)
                         .setUv(uv[v * 2], uv[v * 2 + 1])
                         .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
