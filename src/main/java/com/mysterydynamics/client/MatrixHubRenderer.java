@@ -71,9 +71,16 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
     @Override
     public void render(InfusionMatrixBlockEntity matrix, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        if (!matrix.getBlockState().is(MysteryDynamics.MATRIX_HUB.get())) {
+        if (!renderHub(matrix, partialTick, poseStack, buffer, packedLight, packedOverlay)) {
             vanilla.render(matrix, partialTick, poseStack, buffer, packedLight, packedOverlay);
-            return;
+        }
+    }
+
+    /** 由 Mixin 和自定义 BER 共用；返回 false 表示不是矩阵枢纽。 */
+    public static boolean renderHub(InfusionMatrixBlockEntity matrix, float partialTick, PoseStack poseStack,
+                                    MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        if (!matrix.getBlockState().is(MysteryDynamics.MATRIX_HUB.get())) {
+            return false;
         }
 
         Entity camera = Minecraft.getInstance().getCameraEntity();
@@ -81,6 +88,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
         renderMatrix(poseStack, buffer, packedLight, ticks, matrix.startUp(), matrix.active(),
                 matrix.instability(), matrix.craftCount(), matrix.crafting(),
                 matrix.clientCraftingTicks());
+        return true;
     }
 
     /** 物品渲染入口。 */
