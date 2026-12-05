@@ -145,8 +145,25 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
         for (int i = 0; i < MatrixHubMesh.FACE_COUNT; i++) {
             float[] p = MatrixHubMesh.POSITIONS[i];
             float[] uv = MatrixHubMesh.UVS[i];
+            int element = MatrixHubMesh.FACE_ELEMENT[i];
+            float cx = MatrixHubMesh.CENTERS[element][0];
+            float cy = MatrixHubMesh.CENTERS[element][1];
+            float cz = MatrixHubMesh.CENTERS[element][2];
+            int[] rot = MatrixHubMesh.ROTATIONS[element];
             for (int v = 0; v < 4; v++) {
-                consumer.addVertex(pose, p[v * 3], p[v * 3 + 1], p[v * 3 + 2])
+                float x = p[v * 3] - cx;
+                float y = p[v * 3 + 1] - cy;
+                float z = p[v * 3 + 2] - cz;
+                float rx = (float) Math.toRadians(-rot[0]);
+                float ry = (float) Math.toRadians(-rot[1]);
+                float rz = (float) Math.toRadians(-rot[2]);
+                float y1 = y * (float) Math.cos(rx) - z * (float) Math.sin(rx);
+                float z1 = y * (float) Math.sin(rx) + z * (float) Math.cos(rx);
+                float x2 = x * (float) Math.cos(ry) + z1 * (float) Math.sin(ry);
+                float z2 = -x * (float) Math.sin(ry) + z1 * (float) Math.cos(ry);
+                float x3 = x2 * (float) Math.cos(rz) - y1 * (float) Math.sin(rz);
+                float y3 = x2 * (float) Math.sin(rz) + y1 * (float) Math.cos(rz);
+                consumer.addVertex(pose, x3 + cx, y3 + cy, z2 + cz)
                         .setColor(red, green, blue, alpha)
                         .setUv(uv[v * 2], uv[v * 2 + 1])
                         .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
