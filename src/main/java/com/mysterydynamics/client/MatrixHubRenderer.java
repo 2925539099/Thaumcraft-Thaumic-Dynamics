@@ -95,19 +95,19 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
                                      int craftCount, boolean crafting, int clientCraftingTicks) {
         // 外层正常矩阵
         drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
-                instability, craftCount, 0.35F, 0.28F, false, 255);
+                instability, craftCount, 0.35F, 0.28F, false, 255, 0);
         // 内层反转矩阵
         drawRing(poseStack, buffer.getBuffer(BASE), packedLight, ticks, startup, active,
-                instability, craftCount, 0.12F, 0.15F, true, 255);
+                instability, craftCount, 0.12F, 0.15F, true, 255, 0);
 
         if (active) {
             VertexConsumer glow = buffer.getBuffer(GLOW);
             int alpha = Mth.clamp((int) (180.0F + 60.0F
                     * Mth.sin((ticks + craftCount * 4.0F) * 0.18F)), 100, 255);
             drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
-                    instability, craftCount, 0.35F, 0.28F, false, alpha);
+                    instability, craftCount, 0.35F, 0.28F, false, alpha, 32);
             drawRing(poseStack, glow, 0xF000F0, ticks, startup, true,
-                    instability, craftCount, 0.12F, 0.15F, true, alpha);
+                    instability, craftCount, 0.12F, 0.15F, true, alpha, 32);
             if (buffer instanceof MultiBufferSource.BufferSource batching) {
                 batching.endBatch(GLOW);
             }
@@ -124,7 +124,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
     private static void drawRing(PoseStack poseStack, VertexConsumer consumer, int packedLight,
                                  float ticks, float startup, boolean active, int instability,
                                  int craftCount, float offset, float scale, boolean reversed,
-                                 int alpha) {
+                                 int alpha, int texV) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
         float direction = reversed ? -1.0F : 1.0F;
@@ -160,7 +160,7 @@ public final class MatrixHubRenderer implements BlockEntityRenderer<InfusionMatr
                     poseStack.scale(scale, scale, scale);
                     MatrixHubRenderHelper.renderBox(consumer, poseStack.last(),
                             -0.5F, -0.5F, -0.5F, 0.5F, 0.5F, 0.5F,
-                            0, 0, 16, 16, 16, 64.0F, 64.0F,
+                            0, texV, 16, 16, 16, 64.0F, 64.0F,
                             packedLight, 255, 255, 255, alpha);
                     poseStack.popPose();
                 }
