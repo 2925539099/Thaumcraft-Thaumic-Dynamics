@@ -9,7 +9,11 @@
     "PotatoCannonItemMixin",
     "PotatoCannonAmmoMixin",
     "FortressArmorItemMixin",
-    "BlockEntityTypeAccessor"
+    "BlockEntityTypeAccessor",
+    "InfusionAltarStructureMixin",
+    "InfusionMatrixAltarMixin",
+    "MatrixHubInfusionMixin",
+    "MatrixHubEssentiaMixin"
   ],
   "client": [
     "ThaumonomiconPagePlanMixin",

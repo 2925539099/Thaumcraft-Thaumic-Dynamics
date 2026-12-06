@@ -32,6 +32,8 @@ def depPatterns = [
         'curios-neoforge-*.jar',
         'Registrate-*.jar',
         'thaumcraft-*.jar',
+        'jade-*.jar',
+        'jei-*.jar',
 ]
 def depJars = depPatterns.collect { pattern ->
     def matches = fileTree(depsDir) { include pattern }.files.sort { it.name }

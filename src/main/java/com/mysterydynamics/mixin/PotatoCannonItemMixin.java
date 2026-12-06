@@ -1,4 +1,5 @@
 package com.mysterydynamics.mixin;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -22,7 +23,7 @@ public abstract class PotatoCannonItemMixin {
     private void mystery$forceReload(Level level, Player player, InteractionHand hand,
                                      CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         ItemStack held = player.getItemInHand(hand);
-        if (!held.is(MysteryDynamics.HIGH_PRESSURE_LAUNCHER.get())) {
+        if (!held.is(ModItems.HIGH_PRESSURE_LAUNCHER.get())) {
             return;
         }
         if (cir.getReturnValue().getResult() != InteractionResult.SUCCESS) {

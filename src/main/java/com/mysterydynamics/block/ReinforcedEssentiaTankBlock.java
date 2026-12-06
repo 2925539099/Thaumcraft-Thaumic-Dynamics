@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mojang.serialization.MapCodec;
 import com.mysterydynamics.MysteryDynamics;
@@ -111,6 +112,6 @@ public class ReinforcedEssentiaTankBlock extends HorizontalDirectionalBlock impl
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ReinforcedEssentiaTankBlockEntity(
-                MysteryDynamics.REINFORCED_ESSENTIA_TANK_BE.get(), pos, state);
+                ModBlockEntities.REINFORCED_ESSENTIA_TANK_BE.get(), pos, state);
     }
 }

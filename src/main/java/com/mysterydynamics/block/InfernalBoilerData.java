@@ -98,7 +98,9 @@ public class InfernalBoilerData extends BoilerData {
         // 储罐里必须是水（岩浆等其它流体不算），或仍有管道供水。
         var fluid = tank.getTankInventory().getFluid();
         boolean storedWater = !fluid.isEmpty()
-                && fluid.getFluid().is(net.minecraft.tags.FluidTags.WATER);
+                // Fluid#is(TagKey) 与 Fluid#builtInRegistryHolder() 均已废弃；
+                // FluidStack#is(TagKey) 未废弃，内部实现与被废弃的那条完全一致。
+                && fluid.is(net.minecraft.tags.FluidTags.WATER);
         return storedWater || (tank.boiler != null && tank.boiler.waterSupply > 0.0F);
     }
 

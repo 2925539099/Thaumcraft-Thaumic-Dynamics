@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mojang.serialization.MapCodec;
 import com.mysterydynamics.MysteryDynamics;
@@ -33,7 +34,7 @@ public class EssentiaIntegrationStationBlock extends Block implements EntityBloc
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new EssentiaIntegrationBlockEntity(
-                MysteryDynamics.ESSENTIA_INTEGRATION_BE.get(), pos, state);
+                ModBlockEntities.ESSENTIA_INTEGRATION_BE.get(), pos, state);
     }
 
     @Override

@@ -1,4 +1,5 @@
 package com.mysterydynamics.item;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -20,7 +21,7 @@ import java.util.List;
 public class NeriidsProtectionItem extends ArmorItem {
 
     public NeriidsProtectionItem(Item.Properties properties) {
-        super(MysteryDynamics.NERIIDS_PROTECTION_MATERIAL, Type.HELMET, properties);
+        super(ModItems.NERIIDS_PROTECTION_MATERIAL, Type.HELMET, properties);
     }
 
     @Override

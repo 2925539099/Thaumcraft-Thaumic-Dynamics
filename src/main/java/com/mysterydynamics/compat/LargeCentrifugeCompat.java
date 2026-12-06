@@ -1,4 +1,5 @@
 package com.mysterydynamics.compat;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.AllBlocks;
@@ -32,7 +33,7 @@ public final class LargeCentrifugeCompat {
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT,
-                MysteryDynamics.LARGE_CENTRIFUGE_PORT_BE.get(), (be, side) -> be);
+                ModBlockEntities.LARGE_CENTRIFUGE_PORT_BE.get(), (be, side) -> be);
     }
 
     private static boolean isStructureBlock(BlockState state) {

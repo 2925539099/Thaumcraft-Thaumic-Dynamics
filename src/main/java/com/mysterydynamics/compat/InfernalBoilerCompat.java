@@ -1,4 +1,6 @@
 package com.mysterydynamics.compat;
+import com.mysterydynamics.ModBlockEntities;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.InfernalBoilerBlockEntity;
@@ -80,10 +82,10 @@ public final class InfernalBoilerCompat {
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT,
-                MysteryDynamics.INFERNAL_BOILER_BE.get(),
+                ModBlockEntities.INFERNAL_BOILER_BE.get(),
                 (be, side) -> new InfernalBoilerEssentiaHandler(be, side, be.getBlockPos()));
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT,
-                MysteryDynamics.INFERNAL_BOILER_CASING_BE.get(),
+                ModBlockEntities.INFERNAL_BOILER_CASING_BE.get(),
                 (be, side) -> be.boilerController() == null ? null
                         : new InfernalBoilerEssentiaHandler(be.boilerController(), side, be.getBlockPos()));
         event.registerBlock(EssentiaCapabilities.TRANSPORT,
@@ -93,9 +95,9 @@ public final class InfernalBoilerCompat {
                     return controller == null ? null
                             : new InfernalBoilerEssentiaHandler(controller, side, pos);
                 },
-                MysteryDynamics.INFERNAL_BOILER_CASING.get(),
-                MysteryDynamics.INFERNAL_BOILER_SHELL.get(),
-                MysteryDynamics.INFERNAL_BOILER_FACE.get());
+                ModBlocks.INFERNAL_BOILER_CASING.get(),
+                ModBlocks.INFERNAL_BOILER_SHELL.get(),
+                ModBlocks.INFERNAL_BOILER_FACE.get());
     }
 
     /**

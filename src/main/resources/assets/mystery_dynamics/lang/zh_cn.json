@@ -185,5 +185,15 @@
   "tc.research_name.REUSABLE_SELF_HEATING_FOOD_JAR": "复用型自加热流食壶",
   "tc.research_text.REUSABLE_SELF_HEATING_FOOD_JAR": "速食主义",
   "mystery_dynamics.research.reusable_food_jar.text": "法杖核心对魔力碎片的应用给了你不少的灵感，至少你的茶终于再也不会变凉了。<BR><BR>为了进一步验证这个思路，你做了一批内置火之碎片的水壶作为福利，并借此收集一些测试数据。<BR><BR>§m无视掉那些DIY成冰镇酒壶的家伙。§r<BR><BR>在回收了充足的数据后，你对其进行了一些改进，使其作为液态巧克力的专用容器，并作为野外物资配给来发放到那些污染严重的地方。<BR><BR>诚然，没人喜欢巧克力那腻人的口感，但是在腐化之地里面也没得选。",
-  "block.mystery_dynamics.matrix_hub": "矩阵枢纽"
+  "block.mystery_dynamics.matrix_hub": "矩阵枢纽",
+  "block.mystery_dynamics.arcane_mechanical_construct": "奥法机械构材",
+  "block.mystery_dynamics.untuned_essentia_splitter": "未调配源质分流端",
+  "block.mystery_dynamics.infusion_pillar": "机械注魔桩",
+  "jade.mystery_dynamics.stability_bonus": "内置稳定度：+%s",
+  "tc.research_name.MATRIX_HUB": "矩阵枢纽",
+  "mystery_dynamics.research.matrix_hub.text": "传统的符文矩阵在性价比与结构设计上几乎做到了登峰造极，但对你而言，它依然显得力不从心。<BR><BR>对应于你的需求，你重新设计了矩阵的结构，利用神秘锭对魔力的相性，重新制造了一个精密的金属符文矩阵。<BR><BR>尽管对工艺的要求无比苛刻，但与最终的成果相比，这不值一提。<BR><BR>这台全新的核心在完整继承了原版符文矩阵全部功能的同时，自身便蕴含着相当的稳定性。在它的作用下，绝大部分注魔流程都不会产生意外的扰动。",
+  "tc.research_text.MATRIX_HUB": "复合型矩阵",
+  "tc.research_name.MECHANICAL_PILLAR": "机械注魔桩",
+  "tc.research_text.MECHANICAL_PILLAR": "当前驱动版本过低",
+  "mystery_dynamics.research.mechanical_pillar.text": "传统奥术石注魔桩的改进潜力其实十分可观——它们不该仅仅作为承托符文矩阵的石柱，完全可以承担更主动的工业职能。<BR><BR>在结合机械传动与炼金技术后，你设计出了全新的注魔桩。同时，它完整的保留了注魔桩的全部功能，这意味着你可以将新旧基座混合搭配使用。<BR><BR>同时，它可以与矩阵产生联动，以此来大幅缩短注魔周期；当四个注魔桩全部替换为机械式的时候，整套祭坛的运作效率将达到惊人的峰值。并且，它的底部预留了源质输入接口，使其可以直接从管道中泵入源质，省去了繁琐的引导流程，只有在未输入源质时才会启动传统的源质引导流程。<BR><BR>唯一美中不足的是，由于采用了全新的架构形态，只有矩阵枢纽才能对其进行驱使。"
 }

@@ -1,4 +1,5 @@
 package com.mysterydynamics.item;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -29,7 +30,7 @@ public class RevealingEngineerGogglesItem extends ArmorItem
         ICurioItem {
 
     public RevealingEngineerGogglesItem(Item.Properties properties) {
-        super(MysteryDynamics.REVEALING_ENGINEER_GOGGLES_MATERIAL, Type.HELMET, properties);
+        super(ModItems.REVEALING_ENGINEER_GOGGLES_MATERIAL, Type.HELMET, properties);
     }
 
     @Override

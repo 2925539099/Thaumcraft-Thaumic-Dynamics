@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.LargeCentrifugeStructure;
@@ -22,7 +23,7 @@ public class LargeCentrifugeCasingBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LargeCentrifugeCasingInfoBlockEntity(
-                MysteryDynamics.LARGE_CENTRIFUGE_CASING_BE.get(), pos, state);
+                ModBlockEntities.LARGE_CENTRIFUGE_CASING_BE.get(), pos, state);
     }
 
     @Override

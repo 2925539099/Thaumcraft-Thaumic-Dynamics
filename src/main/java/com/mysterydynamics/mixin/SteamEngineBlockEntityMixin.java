@@ -1,4 +1,5 @@
 package com.mysterydynamics.mixin;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.content.kinetics.steamEngine.SteamEngineBlock;
@@ -27,7 +28,7 @@ public abstract class SteamEngineBlockEntityMixin {
         }
         Direction back = SteamEngineBlock.getConnectedDirection(engine.getBlockState()).getOpposite();
         BlockState behind = engine.getLevel().getBlockState(engine.getBlockPos().relative(back));
-        if (behind.is(MysteryDynamics.INFERNAL_BOILER.get())) {
+        if (behind.is(ModBlocks.INFERNAL_BOILER.get())) {
             cir.setReturnValue(true);
         }
     }

@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlocks;
 
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
@@ -212,8 +213,8 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
             return tank.getControllerBE() instanceof InfernalBoilerBlockEntity infernal ? infernal : null;
         }
         BlockState state = level.getBlockState(neighborPos);
-        if (!state.is(MysteryDynamics.INFERNAL_BOILER_SHELL.get())
-                && !state.is(MysteryDynamics.INFERNAL_BOILER_FACE.get())) {
+        if (!state.is(ModBlocks.INFERNAL_BOILER_SHELL.get())
+                && !state.is(ModBlocks.INFERNAL_BOILER_FACE.get())) {
             return null;
         }
         InfernalBoilerBlockEntity infernal = InfernalBoilerStructure.findController(level, neighborPos);
@@ -248,7 +249,9 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
 
     private static boolean hasWater(InfernalBoilerBlockEntity infernal) {
         var fluid = infernal.getTankInventory().getFluid();
-        boolean storedWater = !fluid.isEmpty() && fluid.getFluid().is(FluidTags.WATER);
+        // Fluid#is(TagKey) 与 Fluid#builtInRegistryHolder() 均已废弃；
+        // FluidStack#is(TagKey) 未废弃，且内部实现与被废弃的那条完全一致。
+        boolean storedWater = !fluid.isEmpty() && fluid.is(FluidTags.WATER);
         // 锅炉的管道输入只接受水，供水量 > 0 也算有水
         return storedWater || infernal.boiler.waterSupply > 0.0F;
     }
@@ -270,7 +273,7 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
                     for (Direction direction : Direction.Plane.HORIZONTAL) {
                         BlockPos neighbor = tankPos.relative(direction);
                         BlockState state = level.getBlockState(neighbor);
-                        if (state.is(com.mysterydynamics.MysteryDynamics.ARCANE_TURBINE.get())
+                        if (state.is(com.mysterydynamics.ModBlocks.ARCANE_TURBINE.get())
                                 && state.getValue(ArcaneTurbineBlock.HALF) == DoubleBlockHalf.LOWER) {
                             found.add(neighbor.immutable());
                         }
@@ -289,7 +292,7 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
         for (BlockPos pos : BlockPos.betweenClosed(
                 center.offset(-radius, -1, -radius), center.offset(radius, 2, radius))) {
             BlockState state = level.getBlockState(pos);
-            if (state.is(com.mysterydynamics.MysteryDynamics.ARCANE_TURBINE.get())
+            if (state.is(com.mysterydynamics.ModBlocks.ARCANE_TURBINE.get())
                     && state.getValue(ArcaneTurbineBlock.HALF) == DoubleBlockHalf.LOWER) {
                 found.add(pos.immutable());
             }

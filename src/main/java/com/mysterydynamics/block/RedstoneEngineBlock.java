@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -156,6 +157,6 @@ public class RedstoneEngineBlock extends HorizontalKineticBlock implements IBE<R
 
     @Override
     public BlockEntityType<? extends RedstoneEngineBlockEntity> getBlockEntityType() {
-        return MysteryDynamics.REDSTONE_ENGINE_BE.get();
+        return ModBlockEntities.REDSTONE_ENGINE_BE.get();
     }
 }

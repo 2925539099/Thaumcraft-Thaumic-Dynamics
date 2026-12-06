@@ -1,4 +1,5 @@
 package com.mysterydynamics.item;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -29,7 +30,7 @@ public class TravelerBootsItem extends TCItemBehaviors.TravellerBootsItem implem
 
     @Override
     public Holder<ArmorMaterial> getMaterial() {
-        return MysteryDynamics.TRAVELER_BOOTS_MATERIAL;
+        return ModItems.TRAVELER_BOOTS_MATERIAL;
     }
 
     @Override

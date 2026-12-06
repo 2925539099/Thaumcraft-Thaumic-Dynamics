@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -135,6 +136,6 @@ public class GolemPowerBlock extends HorizontalKineticBlock implements IBE<Golem
 
     @Override
     public BlockEntityType<? extends GolemPowerBlockEntity> getBlockEntityType() {
-        return MysteryDynamics.GOLEM_POWER_BE.get();
+        return ModBlockEntities.GOLEM_POWER_BE.get();
     }
 }

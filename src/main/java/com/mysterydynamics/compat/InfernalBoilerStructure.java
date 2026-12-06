@@ -1,4 +1,5 @@
 package com.mysterydynamics.compat;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.InfernalBoilerBlock;
@@ -306,7 +307,7 @@ public final class InfernalBoilerStructure {
             }
 
             // 先放中心，让 Create 的连通性把 controller 选在中心附近
-            level.setBlock(center, MysteryDynamics.INFERNAL_BOILER.get().defaultBlockState()
+            level.setBlock(center, ModBlocks.INFERNAL_BOILER.get().defaultBlockState()
                     .setValue(InfernalBoilerBlock.FORMED, true), 3);
             for (int y = 2; y <= 4; y++) {
                 for (int x = 0; x <= 2; x++) {
@@ -315,16 +316,16 @@ public final class InfernalBoilerStructure {
                             continue;
                         }
                         level.setBlock(world(origin, x, y, z, rotation),
-                                MysteryDynamics.INFERNAL_BOILER.get().defaultBlockState()
+                                ModBlocks.INFERNAL_BOILER.get().defaultBlockState()
                                         .setValue(InfernalBoilerBlock.FORMED, true), 3);
                     }
                 }
             }
 
             // 整栋模型承载方块放在底座西北角，模型从该位置向外延伸 4×4×5。
-            level.setBlock(origin, MysteryDynamics.INFERNAL_BOILER_SHELL.get().defaultBlockState(), 3);
+            level.setBlock(origin, ModBlocks.INFERNAL_BOILER_SHELL.get().defaultBlockState(), 3);
 
-            BlockState faceState = MysteryDynamics.INFERNAL_BOILER_FACE.get().defaultBlockState()
+            BlockState faceState = ModBlocks.INFERNAL_BOILER_FACE.get().defaultBlockState()
                     .setValue(InfernalBoilerFaceBlock.FACING, match.facing());
             level.setBlock(face, faceState, 3);
 
@@ -356,7 +357,7 @@ public final class InfernalBoilerStructure {
 
             BlockState centerState = level.getBlockState(center);
             FluidTankBlock.updateBoilerState(centerState, level, center);
-            level.updateNeighborsAt(face, MysteryDynamics.INFERNAL_BOILER_FACE.get());
+            level.updateNeighborsAt(face, ModBlocks.INFERNAL_BOILER_FACE.get());
         } finally {
             // 任何异常都不能让 RESTORING 卡在 true，否则之后所有拆除都会被静默忽略。
             RESTORING.set(false);
@@ -365,7 +366,7 @@ public final class InfernalBoilerStructure {
     }
 
     private static void placeCasing(Level level, BlockPos pos, BlockPos origin) {
-        level.setBlock(pos, MysteryDynamics.INFERNAL_BOILER_CASING.get().defaultBlockState(), 3);
+        level.setBlock(pos, ModBlocks.INFERNAL_BOILER_CASING.get().defaultBlockState(), 3);
         if (level.getBlockEntity(pos) instanceof InfernalBoilerCasingBlockEntity casing) {
             casing.setOwnerOrigin(origin);
         }
@@ -425,10 +426,10 @@ public final class InfernalBoilerStructure {
     }
 
     private static boolean isBoilerPart(BlockState state) {
-        return state.is(MysteryDynamics.INFERNAL_BOILER.get())
-                || state.is(MysteryDynamics.INFERNAL_BOILER_CASING.get())
-                || state.is(MysteryDynamics.INFERNAL_BOILER_SHELL.get())
-                || state.is(MysteryDynamics.INFERNAL_BOILER_FACE.get());
+        return state.is(ModBlocks.INFERNAL_BOILER.get())
+                || state.is(ModBlocks.INFERNAL_BOILER_CASING.get())
+                || state.is(ModBlocks.INFERNAL_BOILER_SHELL.get())
+                || state.is(ModBlocks.INFERNAL_BOILER_FACE.get());
     }
 
     public static boolean isRestoring() {
@@ -494,7 +495,7 @@ public final class InfernalBoilerStructure {
                 }
                 for (int dy = -2; dy <= 4; dy++) {
                     BlockPos pos = around.offset(dx, dy, dz);
-                    if (!level.getBlockState(pos).is(MysteryDynamics.INFERNAL_BOILER.get())
+                    if (!level.getBlockState(pos).is(ModBlocks.INFERNAL_BOILER.get())
                             || !(level.getBlockEntity(pos) instanceof InfernalBoilerBlockEntity part)
                             || !part.hasFormation()) {
                         continue;

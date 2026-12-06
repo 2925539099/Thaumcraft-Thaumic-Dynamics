@@ -18,7 +18,12 @@ import thaumcraft.api.aspects.IAspectContainer;
  *
  * <p>保留 FluidTankBlockEntity 外壳以兼容管道和旧存档；
  * 实际流体、热量和源质全部委托给锅炉 controller。</p>
+ *
+ * <p>类上的 {@code @SuppressWarnings("unchecked")} 用于 Create 的泛型
+ * {@code getControllerBE()}：协变覆写时 bridge 方法必然产生一次未检查转换，
+ * 而转换目标始终是本模组锅炉控制器，安全。</p>
  */
+@SuppressWarnings("unchecked")
 public class InfernalBoilerCasingBlockEntity extends FluidTankBlockEntity
         implements IFluidHandler, IAspectContainer {
 

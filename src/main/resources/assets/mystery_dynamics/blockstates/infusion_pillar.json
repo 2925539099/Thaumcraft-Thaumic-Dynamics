@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "orientation=2,upper=false": {
+      "model": "mystery_dynamics:block/infusion_pillar_o2"
+    },
+    "orientation=2,upper=true": {
+      "model": "mystery_dynamics:block/infusion_pillar_empty"
+    },
+    "orientation=3,upper=false": {
+      "model": "mystery_dynamics:block/infusion_pillar_o3"
+    },
+    "orientation=3,upper=true": {
+      "model": "mystery_dynamics:block/infusion_pillar_empty"
+    },
+    "orientation=4,upper=false": {
+      "model": "mystery_dynamics:block/infusion_pillar_o4"
+    },
+    "orientation=4,upper=true": {
+      "model": "mystery_dynamics:block/infusion_pillar_empty"
+    },
+    "orientation=5,upper=false": {
+      "model": "mystery_dynamics:block/infusion_pillar_o5"
+    },
+    "orientation=5,upper=true": {
+      "model": "mystery_dynamics:block/infusion_pillar_empty"
+    }
+  }
+}

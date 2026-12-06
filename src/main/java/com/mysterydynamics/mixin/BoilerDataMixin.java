@@ -1,4 +1,5 @@
 package com.mysterydynamics.mixin;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.ArcaneTurbineBlock;
@@ -69,7 +70,7 @@ public abstract class BoilerDataMixin {
                     for (Direction direction : Direction.Plane.HORIZONTAL) {
                         BlockPos neighbor = tankPos.relative(direction);
                         BlockState state = level.getBlockState(neighbor);
-                        if (state.is(MysteryDynamics.ARCANE_TURBINE.get())
+                        if (state.is(ModBlocks.ARCANE_TURBINE.get())
                                 && state.getValue(ArcaneTurbineBlock.HALF) == DoubleBlockHalf.LOWER) {
                             turbines.add(neighbor);
                         }

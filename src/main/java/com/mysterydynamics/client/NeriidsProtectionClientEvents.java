@@ -1,4 +1,5 @@
 package com.mysterydynamics.client;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -24,7 +25,7 @@ public final class NeriidsProtectionClientEvents {
             return;
         }
         if (!minecraft.player.getItemBySlot(EquipmentSlot.HEAD)
-                .is(MysteryDynamics.NERIIDS_PROTECTION.get())) {
+                .is(ModItems.NERIIDS_PROTECTION.get())) {
             return;
         }
         if (!minecraft.level.getFluidState(event.getCamera().getBlockPosition())

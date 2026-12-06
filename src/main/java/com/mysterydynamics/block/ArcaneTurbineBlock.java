@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -197,7 +198,7 @@ public class ArcaneTurbineBlock extends KineticBlock
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ArcaneTurbineBlockEntity(MysteryDynamics.ARCANE_TURBINE_BE.get(), pos, state);
+        return new ArcaneTurbineBlockEntity(ModBlockEntities.ARCANE_TURBINE_BE.get(), pos, state);
     }
 
     @Override
@@ -217,7 +218,7 @@ public class ArcaneTurbineBlock extends KineticBlock
 
     @Override
     public BlockEntityType<? extends ArcaneTurbineBlockEntity> getBlockEntityType() {
-        return MysteryDynamics.ARCANE_TURBINE_BE.get();
+        return ModBlockEntities.ARCANE_TURBINE_BE.get();
     }
 
     @Override
@@ -227,6 +228,9 @@ public class ArcaneTurbineBlock extends KineticBlock
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        // 等价于已废弃的 state.rotate(...)：mirror(BlockState, Mirror) 没有世界上下文，
+        // 这里直接复用本类 rotate 的同一套逻辑（只旋转 FACING）。
+        return state.setValue(FACING,
+                mirror.getRotation(state.getValue(FACING)).rotate(state.getValue(FACING)));
     }
 }

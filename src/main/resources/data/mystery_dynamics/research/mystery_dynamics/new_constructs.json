@@ -51,6 +51,14 @@
     {
       "type": "ARCANE",
       "source": "NEW_CONSTRUCTS_TANK"
+    },
+    {
+      "type": "ARCANE",
+      "source": "NEW_CONSTRUCTS_ARCANE_MECHANICAL"
+    },
+    {
+      "type": "ARCANE",
+      "source": "NEW_CONSTRUCTS_ESSENTIA_SPLITTER"
     }
   ]
 }

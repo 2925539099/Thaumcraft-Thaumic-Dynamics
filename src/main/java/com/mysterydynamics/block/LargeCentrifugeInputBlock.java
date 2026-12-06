@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.LargeCentrifugeStructure;
@@ -35,7 +36,7 @@ public class LargeCentrifugeInputBlock extends KineticBlock
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LargeCentrifugeInputBlockEntity(
-                MysteryDynamics.LARGE_CENTRIFUGE_INPUT_BE.get(), pos, state);
+                ModBlockEntities.LARGE_CENTRIFUGE_INPUT_BE.get(), pos, state);
     }
 
     @Override
@@ -81,6 +82,6 @@ public class LargeCentrifugeInputBlock extends KineticBlock
 
     @Override
     public BlockEntityType<? extends LargeCentrifugeInputBlockEntity> getBlockEntityType() {
-        return MysteryDynamics.LARGE_CENTRIFUGE_INPUT_BE.get();
+        return ModBlockEntities.LARGE_CENTRIFUGE_INPUT_BE.get();
     }
 }

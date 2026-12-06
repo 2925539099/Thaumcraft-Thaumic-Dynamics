@@ -24,6 +24,10 @@
     "mystery_dynamics:large_centrifuge_input_port",
     "mystery_dynamics:large_centrifuge_output_port",
     "mystery_dynamics:essentia_integration_station",
-    "mystery_dynamics:mechanist_workstation"
+    "mystery_dynamics:mechanist_workstation",
+    "mystery_dynamics:matrix_hub",
+    "mystery_dynamics:arcane_mechanical_construct",
+    "mystery_dynamics:untuned_essentia_splitter",
+    "mystery_dynamics:infusion_pillar"
   ]
 }

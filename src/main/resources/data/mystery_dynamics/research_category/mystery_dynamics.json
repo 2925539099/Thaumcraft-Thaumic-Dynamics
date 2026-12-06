@@ -2,5 +2,5 @@
   "key": "MYSTERY_DYNAMICS",
   "order": 6,
   "icon": "mystery_dynamics:textures/research/tab_icon.png",
-  "background": "mystery_dynamics:textures/research/background.png"
+  "background": "thaumcraft:textures/gui/gui_researchback.png"
 }

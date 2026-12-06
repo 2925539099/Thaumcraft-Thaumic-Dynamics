@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.LargeCentrifugeStructure;
@@ -29,7 +30,7 @@ public class LargeCentrifugePortBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LargeCentrifugePortBlockEntity(
-                MysteryDynamics.LARGE_CENTRIFUGE_PORT_BE.get(), pos, state, input);
+                ModBlockEntities.LARGE_CENTRIFUGE_PORT_BE.get(), pos, state, input);
     }
 
     @Override

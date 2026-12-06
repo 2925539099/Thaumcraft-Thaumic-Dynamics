@@ -1,0 +1,52 @@
+{
+  "key": "MECHANICAL_PILLAR",
+  "order": 30,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 7,
+  "row": 9,
+  "complexity": 2,
+  "warp": 0,
+  "parents": [
+    "MATRIX_HUB"
+  ],
+  "parents_hidden": [
+    "MATRIX_HUB"
+  ],
+  "siblings": [],
+  "flags": [
+    "concealed"
+  ],
+  "text_pages": [
+    "mystery_dynamics.research.mechanical_pillar.text"
+  ],
+  "icon": "mystery_dynamics:textures/misc/r_mechanical_pillar.png",
+  "aspects": [
+    {
+      "aspect": "machina",
+      "amount": 10
+    },
+    {
+      "aspect": "metallum",
+      "amount": 8
+    },
+    {
+      "aspect": "praecantatio",
+      "amount": 6
+    },
+    {
+      "aspect": "fabrico",
+      "amount": 6
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.mechanical_pillar.text",
+      "source": "mystery_dynamics.research.mechanical_pillar.text"
+    },
+    {
+      "type": "CONSTRUCT",
+      "source": "MECHANICAL_PILLAR"
+    }
+  ]
+}

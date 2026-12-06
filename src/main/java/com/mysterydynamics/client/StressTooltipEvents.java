@@ -1,4 +1,5 @@
 package com.mysterydynamics.client;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.GolemPowerBlock;
@@ -24,7 +25,7 @@ public final class StressTooltipEvents {
         var block = blockItem.getBlock();
         if (block instanceof GolemPowerBlock golem) {
             addStressTooltip(event, golem.rpm(), golem.rpm() * golem.capacityPerRpm());
-        } else if (block == MysteryDynamics.REDSTONE_ENGINE.get()) {
+        } else if (block == ModBlocks.REDSTONE_ENGINE.get()) {
             addStressTooltip(event, RedstoneEngineBlockEntity.MAX_RPM, RedstoneEngineBlockEntity.MAX_STRESS);
             // 输出随红石信号线性变化，0 信号停转
             event.getToolTip().add(Component.translatable("mystery_dynamics.tooltip.redstone_engine.scaling",
@@ -33,7 +34,7 @@ public final class StressTooltipEvents {
                     .withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(Component.translatable("mystery_dynamics.tooltip.redstone_engine.off")
                     .withStyle(ChatFormatting.GRAY));
-        } else if (block == MysteryDynamics.ARCANE_TURBINE.get()) {
+        } else if (block == ModBlocks.ARCANE_TURBINE.get()) {
             addStressTooltip(event, 64.0F, com.mysterydynamics.block.ArcaneTurbineBlockEntity.MAX_STRESS);
             event.getToolTip().add(Component.translatable("mystery_dynamics.tooltip.arcane_turbine.boiler")
                     .withStyle(ChatFormatting.GRAY));

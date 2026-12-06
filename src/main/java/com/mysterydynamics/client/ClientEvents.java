@@ -1,9 +1,12 @@
 package com.mysterydynamics.client;
+import com.mysterydynamics.ModBlockEntities;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItemRenderer;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -17,6 +20,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
@@ -27,7 +32,7 @@ import thaumcraft.api.research.ResearchBookApi;
 import thaumcraft.common.registry.TCBlockEntityTypes;
 
 /** 客户端注册（专用服务器不会加载本类）。 */
-@EventBusSubscriber(modid = MysteryDynamics.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MysteryDynamics.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
 
     static {
@@ -40,8 +45,8 @@ public final class ClientEvents {
             if (!"INTEGRATED_ESSENTIA_STORAGE".equals(key)) {
                 return List.of();
             }
-            ItemStack engineering = new ItemStack(MysteryDynamics.ENGINEERING_CONSTRUCT_ITEM.get());
-            ItemStack tank = new ItemStack(MysteryDynamics.REINFORCED_ESSENTIA_TANK_ITEM.get());
+            ItemStack engineering = new ItemStack(ModItems.ENGINEERING_CONSTRUCT_ITEM.get());
+            ItemStack tank = new ItemStack(ModItems.REINFORCED_ESSENTIA_TANK_ITEM.get());
             List<ItemStack> blocks = new java.util.ArrayList<>(27);
             // 研究书从上往下显示：顶层、中层、底层。
             for (int i = 0; i < 9; i++) blocks.add(i % 3 == 1 ? ItemStack.EMPTY : tank);
@@ -72,19 +77,43 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
-        event.register(MysteryDynamics.HIGH_PRESSURE_LAUNCHER.get(),
+        event.register(ModItems.HIGH_PRESSURE_LAUNCHER.get(),
                 PotatoCannonItemRenderer.DECORATOR);
+    }
+
+    /**
+     * 矩阵枢纽物品的自定义渲染器。
+     *
+     * <p>替代已废弃的 {@code Item#initializeClient}：元数据事件会把扩展登记到客户端，
+     * 渲染器仍按需懒创建，避免在客户端初始化阶段过早构造 BEWLR。</p>
+     */
+    @SubscribeEvent
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            private BlockEntityWithoutLevelRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new MatrixHubItemRenderer();
+                }
+                return renderer;
+            }
+        }, ModItems.MATRIX_HUB_ITEM.get());
+        // 注意：高压动力发射器不能在这里注册。Create 的 PotatoCannonItem 会在
+        // initializeClient 里注册自己的渲染器，两边同时注册会触发
+        // "Duplicate client extensions registration" 崩溃，所以它保留在物品类内覆写。
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(TCBlockEntityTypes.INFUSION_MATRIX.get(), MatrixHubRenderer::new);
-        event.registerBlockEntityRenderer(MysteryDynamics.REDSTONE_ENGINE_BE.get(), RedstoneEngineRenderer::new);
-        event.registerBlockEntityRenderer(MysteryDynamics.INFERNAL_BOILER_BE.get(),
+        event.registerBlockEntityRenderer(ModBlockEntities.REDSTONE_ENGINE_BE.get(), RedstoneEngineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.INFERNAL_BOILER_BE.get(),
                 InfernalBoilerRenderer::new);
-        event.registerBlockEntityRenderer(MysteryDynamics.ARCANE_TURBINE_BE.get(),
+        event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_TURBINE_BE.get(),
                 ArcaneTurbineRenderer::new);
-        event.registerBlockEntityRenderer(MysteryDynamics.ESSENTIA_INTEGRATION_BE.get(),
+        event.registerBlockEntityRenderer(ModBlockEntities.ESSENTIA_INTEGRATION_BE.get(),
                 EssentiaIntegrationRenderer::new);
         event.registerEntityRenderer(EntityType.VILLAGER, MysticVillagerRenderer::new);
     }
@@ -94,10 +123,7 @@ public final class ClientEvents {
         // 游戏总线监听只注册一次（RegisterRenderers 不保证只触发一次）。
         NeoForge.EVENT_BUS.addListener(InfernalBoilerWorldRenderer::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(EssentiaIntegrationWorldRenderer::onRenderLevel);
-        event.enqueueWork(() -> {
-            ClientEvents.preloadResearchIcons();
-            MatrixHubRendererHooks.replaceRenderer();
-        });
+        event.enqueueWork(ClientEvents::preloadResearchIcons);
     }
 
     @SubscribeEvent

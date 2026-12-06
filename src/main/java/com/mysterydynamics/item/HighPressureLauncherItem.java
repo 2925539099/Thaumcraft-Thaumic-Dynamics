@@ -44,10 +44,10 @@ public class HighPressureLauncherItem extends PotatoCannonItem {
     }
 
     private static boolean hasPotatoRecovery(Level level, ItemStack stack) {
+        // EnchantmentHelper#getItemEnchantmentLevel 已废弃，其实现就是 stack.getEnchantmentLevel(holder)。
         return level.registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
                 .flatMap(registry -> registry.get(POTATO_RECOVERY))
-                .map(holder -> net.minecraft.world.item.enchantment.EnchantmentHelper
-                        .getItemEnchantmentLevel(holder, stack) > 0)
+                .map(holder -> stack.getEnchantmentLevel(holder) > 0)
                 .orElse(false);
     }
 
@@ -81,7 +81,17 @@ public class HighPressureLauncherItem extends PotatoCannonItem {
         return 22;
     }
 
+    /**
+     * 必须保留对 {@code initializeClient} 的覆写。
+     *
+     * <p>Create 的 {@code PotatoCannonItem} 自己就在这个方法里用
+     * {@code SimpleCustomRenderer.create(this, new PotatoCannonItemRenderer())} 注册渲染器；
+     * 若本类不覆写，父类那份注册仍会执行，再叠加 {@code RegisterClientExtensionsEvent} 的注册，
+     * NeoForge 会抛 "Duplicate client extensions registration" 导致客户端初始化崩溃。
+     * 因此这里沿用旧注册路径，只把渲染器换成我们自己的。</p>
+     */
     @Override
+    @SuppressWarnings("removal")
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(SimpleCustomRenderer.create(this, new HighPressureLauncherRenderer()));
     }

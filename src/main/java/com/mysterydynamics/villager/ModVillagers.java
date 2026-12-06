@@ -1,4 +1,5 @@
 package com.mysterydynamics.villager;
+import com.mysterydynamics.ModBlocks;
 
 import com.google.common.collect.ImmutableSet;
 import com.mysterydynamics.MysteryDynamics;
@@ -21,15 +22,15 @@ public final class ModVillagers {
 
     public static final DeferredHolder<PoiType, PoiType> THAUMATURGE_POI =
             POI_TYPES.register("thaumaturge_workstation", () -> new PoiType(
-                    ImmutableSet.copyOf(MysteryDynamics.THAUMATURGE_WORKSTATION.get()
+                    ImmutableSet.copyOf(ModBlocks.THAUMATURGE_WORKSTATION.get()
                             .getStateDefinition().getPossibleStates()), 1, 1));
     public static final DeferredHolder<PoiType, PoiType> ALCHEMIST_POI =
             POI_TYPES.register("alchemy_workshop", () -> new PoiType(
-                    ImmutableSet.copyOf(MysteryDynamics.ALCHEMY_WORKSHOP.get()
+                    ImmutableSet.copyOf(ModBlocks.ALCHEMY_WORKSHOP.get()
                             .getStateDefinition().getPossibleStates()), 1, 1));
     public static final DeferredHolder<PoiType, PoiType> MECHANIST_POI =
             POI_TYPES.register("mechanist_workstation", () -> new PoiType(
-                    ImmutableSet.copyOf(MysteryDynamics.MECHANIST_WORKSTATION.get()
+                    ImmutableSet.copyOf(ModBlocks.MECHANIST_WORKSTATION.get()
                             .getStateDefinition().getPossibleStates()), 1, 1));
 
     public static final DeferredHolder<VillagerProfession, VillagerProfession> THAUMATURGE =

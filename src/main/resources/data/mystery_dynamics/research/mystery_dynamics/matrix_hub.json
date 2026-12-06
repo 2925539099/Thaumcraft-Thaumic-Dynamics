@@ -1,0 +1,56 @@
+{
+  "key": "MATRIX_HUB",
+  "order": 29,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 5,
+  "row": 9,
+  "complexity": 3,
+  "warp": 0,
+  "parents": [
+    "NEW_CONSTRUCTS",
+    "INFUSION",
+    "THAUMIUM"
+  ],
+  "parents_hidden": [
+    "NEW_CONSTRUCTS",
+    "INFUSION",
+    "THAUMIUM"
+  ],
+  "siblings": [],
+  "flags": [
+    "concealed"
+  ],
+  "text_pages": [
+    "mystery_dynamics.research.matrix_hub.text"
+  ],
+  "item": "mystery_dynamics:matrix_hub",
+  "aspects": [
+    {
+      "aspect": "machina",
+      "amount": 10
+    },
+    {
+      "aspect": "metallum",
+      "amount": 8
+    },
+    {
+      "aspect": "praecantatio",
+      "amount": 8
+    },
+    {
+      "aspect": "ordo",
+      "amount": 6
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.matrix_hub.text",
+      "source": "mystery_dynamics.research.matrix_hub.text"
+    },
+    {
+      "type": "INFUSION",
+      "source": "MATRIX_HUB"
+    }
+  ]
+}

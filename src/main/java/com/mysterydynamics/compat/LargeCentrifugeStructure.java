@@ -1,4 +1,5 @@
 package com.mysterydynamics.compat;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.LargeCentrifugeControllerBlock;
@@ -154,10 +155,10 @@ public final class LargeCentrifugeStructure {
                 for (int z = -1; z <= 1; z++) {
                     BlockPos pos = world(center, x, -1, z, rotation);
                     var block = x == -1 && z == 0
-                            ? MysteryDynamics.LARGE_CENTRIFUGE_INPUT_PORT.get()
+                            ? ModBlocks.LARGE_CENTRIFUGE_INPUT_PORT.get()
                             : x == 1 && z == 0
-                            ? MysteryDynamics.LARGE_CENTRIFUGE_OUTPUT_PORT.get()
-                            : MysteryDynamics.LARGE_CENTRIFUGE_CASING.get();
+                            ? ModBlocks.LARGE_CENTRIFUGE_OUTPUT_PORT.get()
+                            : ModBlocks.LARGE_CENTRIFUGE_CASING.get();
                     level.setBlock(pos, block.defaultBlockState(), 3);
                     if (level.getBlockEntity(pos)
                             instanceof com.mysterydynamics.block.LargeCentrifugePortBlockEntity port) {
@@ -170,11 +171,11 @@ public final class LargeCentrifugeStructure {
             }
             // Top center: kinetic input (accepts a shaft above).
             BlockPos top = world(center, 0, 1, 0, rotation);
-            level.setBlock(top, MysteryDynamics.LARGE_CENTRIFUGE_INPUT.get().defaultBlockState(), 3);
+            level.setBlock(top, ModBlocks.LARGE_CENTRIFUGE_INPUT.get().defaultBlockState(), 3);
             // Controller at the middle center.
             level.removeBlockEntity(center);
             level.setBlock(center,
-                    MysteryDynamics.LARGE_CENTRIFUGE_CONTROLLER.get().defaultBlockState()
+                    ModBlocks.LARGE_CENTRIFUGE_CONTROLLER.get().defaultBlockState()
                             .setValue(LargeCentrifugeControllerBlock.ROTATION, rotation), 3);
             if (level.getBlockEntity(center)
                     instanceof LargeCentrifugeControllerBlockEntity controller) {
@@ -201,7 +202,7 @@ public final class LargeCentrifugeStructure {
         }
         if (knownCenter != null) {
             BlockState state = level.getBlockState(knownCenter);
-            if (state.is(MysteryDynamics.LARGE_CENTRIFUGE_CONTROLLER.get())) {
+            if (state.is(ModBlocks.LARGE_CENTRIFUGE_CONTROLLER.get())) {
                 requestDismantle(level, knownCenter, rotationOf(state));
                 return;
             }
@@ -211,7 +212,7 @@ public final class LargeCentrifugeStructure {
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos candidate = around.offset(dx, dy, dz);
                     BlockState state = level.getBlockState(candidate);
-                    if (state.is(MysteryDynamics.LARGE_CENTRIFUGE_CONTROLLER.get())) {
+                    if (state.is(ModBlocks.LARGE_CENTRIFUGE_CONTROLLER.get())) {
                         int rotation = rotationOf(state);
                         if (containsPart(candidate, rotation, around)) {
                             requestDismantle(level, candidate, rotation);
@@ -263,11 +264,11 @@ public final class LargeCentrifugeStructure {
     }
 
     private static boolean isStructurePart(BlockState state) {
-        return state.is(MysteryDynamics.LARGE_CENTRIFUGE_CONTROLLER.get())
-                || state.is(MysteryDynamics.LARGE_CENTRIFUGE_CASING.get())
-                || state.is(MysteryDynamics.LARGE_CENTRIFUGE_INPUT.get())
-                || state.is(MysteryDynamics.LARGE_CENTRIFUGE_INPUT_PORT.get())
-                || state.is(MysteryDynamics.LARGE_CENTRIFUGE_OUTPUT_PORT.get());
+        return state.is(ModBlocks.LARGE_CENTRIFUGE_CONTROLLER.get())
+                || state.is(ModBlocks.LARGE_CENTRIFUGE_CASING.get())
+                || state.is(ModBlocks.LARGE_CENTRIFUGE_INPUT.get())
+                || state.is(ModBlocks.LARGE_CENTRIFUGE_INPUT_PORT.get())
+                || state.is(ModBlocks.LARGE_CENTRIFUGE_OUTPUT_PORT.get());
     }
 
     /**

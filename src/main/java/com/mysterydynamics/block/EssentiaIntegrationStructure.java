@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -52,8 +53,8 @@ public final class EssentiaIntegrationStructure {
                 for (int z = -1; z <= 1; z++) {
                     BlockPos pos = local(origin, x, y, z, rotation);
                     BlockState state = level.getBlockState(pos);
-                    boolean engineering = state.is(MysteryDynamics.ENGINEERING_CONSTRUCT.get());
-                    boolean tank = state.is(MysteryDynamics.REINFORCED_ESSENTIA_TANK.get());
+                    boolean engineering = state.is(ModBlocks.ENGINEERING_CONSTRUCT.get());
+                    boolean tank = state.is(ModBlocks.REINFORCED_ESSENTIA_TANK.get());
                     if (y == 0) {
                         if (!engineering) return false;
                     } else if (y == 1) {
@@ -103,7 +104,7 @@ public final class EssentiaIntegrationStructure {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
                     level.setBlock(local(origin, x, y, z, rotation),
-                            MysteryDynamics.ESSENTIA_INTEGRATION_STATION.get().defaultBlockState(),
+                            ModBlocks.ESSENTIA_INTEGRATION_STATION.get().defaultBlockState(),
                             Block.UPDATE_ALL);
                 }
             }
@@ -146,9 +147,9 @@ public final class EssentiaIntegrationStructure {
         if (event.getLevel().isClientSide()) return;
         if (!(event.getLevel() instanceof Level level)) return;
         BlockState state = event.getState();
-        if (!(state.is(MysteryDynamics.ESSENTIA_INTEGRATION_STATION.get())
-                || state.is(MysteryDynamics.ENGINEERING_CONSTRUCT.get())
-                || state.is(MysteryDynamics.REINFORCED_ESSENTIA_TANK.get()))) {
+        if (!(state.is(ModBlocks.ESSENTIA_INTEGRATION_STATION.get())
+                || state.is(ModBlocks.ENGINEERING_CONSTRUCT.get())
+                || state.is(ModBlocks.REINFORCED_ESSENTIA_TANK.get()))) {
             return;
         }
         BlockPos controller = findFormedController(level, event.getPos());
@@ -177,9 +178,9 @@ public final class EssentiaIntegrationStructure {
                 for (int z = -1; z <= 1; z++) {
                     BlockState restored;
                     if (y == 0 || (y == 1 && x == 0)) {
-                        restored = MysteryDynamics.ENGINEERING_CONSTRUCT.get().defaultBlockState();
+                        restored = ModBlocks.ENGINEERING_CONSTRUCT.get().defaultBlockState();
                     } else if (x != 0) {
-                        restored = MysteryDynamics.REINFORCED_ESSENTIA_TANK.get().defaultBlockState();
+                        restored = ModBlocks.REINFORCED_ESSENTIA_TANK.get().defaultBlockState();
                     } else {
                         restored = Blocks.AIR.defaultBlockState();
                     }

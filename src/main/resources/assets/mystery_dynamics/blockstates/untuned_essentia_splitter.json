@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mystery_dynamics:block/untuned_essentia_splitter"
+    }
+  }
+}

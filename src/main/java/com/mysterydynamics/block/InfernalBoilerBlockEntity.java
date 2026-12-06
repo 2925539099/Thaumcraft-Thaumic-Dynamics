@@ -1,4 +1,6 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
+import com.mysterydynamics.ModBlocks;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.InfernalBoilerCompat;
@@ -35,7 +37,12 @@ import thaumcraft.common.registry.TCBlocks;
  *
  * <p>储罐的成型、容量、流体能力继承 Create 的 {@link FluidTankBlockEntity}；
  * 锅炉温度、超频和应力由 {@link InfernalBoilerData} 接管。</p>
+ *
+ * <p>类上的 {@code @SuppressWarnings("unchecked")} 用于 Create 的泛型
+ * {@code getControllerBE()}：继承来的 bridge 方法必然产生一次未检查转换，
+ * 而转换目标始终是本模组锅炉控制器，安全。</p>
  */
+@SuppressWarnings("unchecked")
 public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements IAspectContainer {
 
     public static final int MAX_FIRE_ESSENTIA = 256;
@@ -85,7 +92,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
         if (!isController() || !formed || level == null) {
             return false;
         }
-        if (!level.getBlockState(boilerOrigin).is(MysteryDynamics.INFERNAL_BOILER_SHELL.get())) {
+        if (!level.getBlockState(boilerOrigin).is(ModBlocks.INFERNAL_BOILER_SHELL.get())) {
             return false;
         }
         // Create 的 controller 不一定在正中心。只要同一 origin 下有多个 controller，
@@ -192,7 +199,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
                             boilerOrigin, x, y, z, rotation);
                     BlockState state = level.getBlockState(pos);
                     var blockEntity = level.getBlockEntity(pos);
-                    if (state.is(MysteryDynamics.INFERNAL_BOILER_CASING.get())) {
+                    if (state.is(ModBlocks.INFERNAL_BOILER_CASING.get())) {
                         if (blockEntity instanceof InfernalBoilerCasingBlockEntity casing) {
                             // 旧存档的 casing 还没有记录所属锅炉，补上。
                             if (casing.ownerOrigin() == null) {
@@ -200,7 +207,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
                             }
                         } else {
                             InfernalBoilerCasingBlockEntity casing = new InfernalBoilerCasingBlockEntity(
-                                    MysteryDynamics.INFERNAL_BOILER_CASING_BE.get(), pos, state);
+                                    ModBlockEntities.INFERNAL_BOILER_CASING_BE.get(), pos, state);
                             casing.setOwnerOrigin(boilerOrigin);
                             level.setBlockEntity(casing);
                         }
@@ -291,7 +298,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
                     for (Direction direction : Direction.Plane.HORIZONTAL) {
                         BlockPos neighbor = shellPos.relative(direction);
                         BlockState state = level.getBlockState(neighbor);
-                        if (state.is(MysteryDynamics.ARCANE_TURBINE.get())
+                        if (state.is(ModBlocks.ARCANE_TURBINE.get())
                                 && state.getValue(ArcaneTurbineBlock.HALF)
                                 == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
                             turbines.add(neighbor);
@@ -304,10 +311,10 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
     }
 
     private static boolean isBoilerPart(BlockState state) {
-        return state.is(MysteryDynamics.INFERNAL_BOILER.get())
-                || state.is(MysteryDynamics.INFERNAL_BOILER_CASING.get())
-                || state.is(MysteryDynamics.INFERNAL_BOILER_SHELL.get())
-                || state.is(MysteryDynamics.INFERNAL_BOILER_FACE.get());
+        return state.is(ModBlocks.INFERNAL_BOILER.get())
+                || state.is(ModBlocks.INFERNAL_BOILER_CASING.get())
+                || state.is(ModBlocks.INFERNAL_BOILER_SHELL.get())
+                || state.is(ModBlocks.INFERNAL_BOILER_FACE.get());
     }
 
     private void updateShellState() {
@@ -315,7 +322,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
             return;
         }
         BlockState state = level.getBlockState(boilerOrigin);
-        if (!state.is(MysteryDynamics.INFERNAL_BOILER_SHELL.get())) {
+        if (!state.is(ModBlocks.INFERNAL_BOILER_SHELL.get())) {
             return;
         }
         boolean overclock = isOverclock();
@@ -330,7 +337,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
             return;
         }
         BlockState state = level.getBlockState(facePos);
-        if (!state.is(MysteryDynamics.INFERNAL_BOILER_FACE.get())) {
+        if (!state.is(ModBlocks.INFERNAL_BOILER_FACE.get())) {
             return;
         }
         boolean overclock = isOverclock();

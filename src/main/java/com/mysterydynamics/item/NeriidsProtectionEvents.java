@@ -1,4 +1,5 @@
 package com.mysterydynamics.item;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -26,7 +27,7 @@ public final class NeriidsProtectionEvents {
             return;
         }
         if (!player.getItemBySlot(EquipmentSlot.HEAD)
-                .is(MysteryDynamics.NERIIDS_PROTECTION.get())) {
+                .is(ModItems.NERIIDS_PROTECTION.get())) {
             return;
         }
         event.setCanBreathe(true);

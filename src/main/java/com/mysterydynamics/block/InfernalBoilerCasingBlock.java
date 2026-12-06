@@ -1,4 +1,5 @@
 package com.mysterydynamics.block;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.InfernalBoilerStructure;
@@ -30,7 +31,7 @@ public class InfernalBoilerCasingBlock extends FluidTankBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new InfernalBoilerCasingBlockEntity(
-                MysteryDynamics.INFERNAL_BOILER_CASING_BE.get(), pos, state);
+                ModBlockEntities.INFERNAL_BOILER_CASING_BE.get(), pos, state);
     }
 
     @Override
@@ -40,7 +41,7 @@ public class InfernalBoilerCasingBlock extends FluidTankBlock {
 
     @Override
     public BlockEntityType<? extends FluidTankBlockEntity> getBlockEntityType() {
-        return MysteryDynamics.INFERNAL_BOILER_CASING_BE.get();
+        return ModBlockEntities.INFERNAL_BOILER_CASING_BE.get();
     }
 
     @Override

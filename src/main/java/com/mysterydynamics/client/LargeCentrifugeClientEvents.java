@@ -1,4 +1,5 @@
 package com.mysterydynamics.client;
+import com.mysterydynamics.ModBlockEntities;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -11,7 +12,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-@EventBusSubscriber(modid = MysteryDynamics.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MysteryDynamics.MODID, value = Dist.CLIENT)
 public final class LargeCentrifugeClientEvents {
 
     private LargeCentrifugeClientEvents() {
@@ -19,7 +20,7 @@ public final class LargeCentrifugeClientEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(MysteryDynamics.LARGE_CENTRIFUGE_CONTROLLER_BE.get(),
+        event.registerBlockEntityRenderer(ModBlockEntities.LARGE_CENTRIFUGE_CONTROLLER_BE.get(),
                 LargeCentrifugeRenderer::new);
     }
 

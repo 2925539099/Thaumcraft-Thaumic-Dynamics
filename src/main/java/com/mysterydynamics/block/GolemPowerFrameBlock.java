@@ -52,7 +52,9 @@ public class GolemPowerFrameBlock extends HorizontalDirectionalBlock implements 
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        // 等价于已废弃的 state.rotate(...)：本方法没有世界上下文，直接复用 rotate 的同一套逻辑。
+        return state.setValue(FACING,
+                mirror.getRotation(state.getValue(FACING)).rotate(state.getValue(FACING)));
     }
 
     /** 扳手右键顶面/底面：旋转 90°。潜行扳手拆卸由 {@link IWrenchable} 默认实现处理。 */
@@ -63,7 +65,9 @@ public class GolemPowerFrameBlock extends HorizontalDirectionalBlock implements 
         }
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        BlockState rotated = state.rotate(Rotation.CLOCKWISE_90);
+        // 用带世界上下文的 rotate 重载（NeoForge IBlockStateExtension），替代已废弃的
+        // state.rotate(Rotation)；对只有 FACING 的本方块结果完全相同。
+        BlockState rotated = state.rotate(level, pos, Rotation.CLOCKWISE_90);
         if (!rotated.canSurvive(level, pos)) {
             return InteractionResult.PASS;
         }

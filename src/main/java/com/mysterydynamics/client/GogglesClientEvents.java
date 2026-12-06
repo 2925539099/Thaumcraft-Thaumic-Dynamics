@@ -1,4 +1,5 @@
 package com.mysterydynamics.client;
+import com.mysterydynamics.ModItems;
 
 import com.mysterydynamics.MysteryDynamics;
 
@@ -8,7 +9,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
-@EventBusSubscriber(modid = MysteryDynamics.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MysteryDynamics.MODID, value = Dist.CLIENT)
 public final class GogglesClientEvents {
 
     private GogglesClientEvents() {
@@ -17,7 +18,7 @@ public final class GogglesClientEvents {
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> CuriosRendererRegistry.register(
-                MysteryDynamics.REVEALING_ENGINEER_GOGGLES.get(),
+                ModItems.REVEALING_ENGINEER_GOGGLES.get(),
                 RevealingEngineerGogglesCurioRenderer::new));
     }
 }
