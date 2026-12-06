@@ -25,7 +25,6 @@ import com.mysterydynamics.block.EngineeringConstructBlock;
 import com.mysterydynamics.block.EssentiaIntegrationBlockEntity;
 import com.mysterydynamics.block.EssentiaIntegrationStationBlock;
 import com.mysterydynamics.block.ReinforcedEssentiaTankBlock;
-import com.mysterydynamics.block.ReinforcedEssentiaTankBlockEntity;
 import com.mysterydynamics.block.StationBlock;
 import com.mysterydynamics.block.MatrixHubBlock;
 import com.mysterydynamics.item.MatrixHubItem;

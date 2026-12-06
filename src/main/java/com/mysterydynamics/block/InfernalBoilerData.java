@@ -37,6 +37,21 @@ public class InfernalBoilerData extends BoilerData {
 
     private InfernalBoilerBlockEntity controller;
 
+    /**
+     * Create 原版的「实际热等级」：同时受热量、供水与锅炉体积限制。
+     *
+     * <p>{@code min(activeHeat, 供水上限, 体积上限)}，与 {@code BoilerData#getActualHeat} 完全一致。
+     * 供水上限 = {@code min(18, ceil(waterSupply) / 10)}，体积上限 = {@code min(18, 体积/4)}。
+     * 没有水时实际热等级为 0，锅炉不产生应力。</p>
+     */
+    public static int actualHeat(BoilerData boiler, int boilerSize) {
+        if (boiler == null) {
+            return 0;
+        }
+        return Math.min(boiler.activeHeat,
+                Math.min(boiler.getMaxHeatLevelForWaterSupply(), boiler.getMaxHeatLevelForBoilerSize(boilerSize)));
+    }
+
     @Override
     public void tick(FluidTankBlockEntity tank) {
         super.tick(tank);

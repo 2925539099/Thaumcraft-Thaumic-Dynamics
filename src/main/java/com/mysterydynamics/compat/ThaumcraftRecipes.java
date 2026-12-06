@@ -183,7 +183,8 @@ public final class ThaumcraftRecipes {
                 'M', thaumiumBlock);
 
         // 涅里伊德之庇：注魔祭坛
-        ItemStack copperDivingHelmet = stack("create", "copper_diving_helmet");
+        // 用过的（掉过耐久的）也要能注魔：本体按耐久值比较，这里标记为 wildcard
+        ItemStack copperDivingHelmet = wildcard("create", "copper_diving_helmet");
         ItemStack waterBreathingPotion = new ItemStack(Items.POTION);
         waterBreathingPotion.set(DataComponents.POTION_CONTENTS,
                 new PotionContents(Potions.LONG_WATER_BREATHING));
@@ -198,13 +199,13 @@ public final class ThaumcraftRecipes {
                         .add(Aspect.TOOL, 4)
                         .add(Aspect.MOTION, 16),
                 copperDivingHelmet,
-                stack("thaumcraft", "thaumium_helm"),
+                wildcard("thaumcraft", "thaumium_helm"),
                 stack("thaumcraft", "thaumium_ingot"),
                 stack("thaumcraft", "thaumium_ingot"),
                 stack("thaumcraft", "thaumium_ingot"),
                 stack("thaumcraft", "air_crystal_cluster"),
                 new ItemStack(Items.OAK_DOOR),
-                new ItemStack(Items.TURTLE_HELMET),
+                wildcard(Items.TURTLE_HELMET),
                 waterBreathingPotion);
 
         // 高压动力发射系统：注魔祭坛
@@ -219,7 +220,7 @@ public final class ThaumcraftRecipes {
                         .add(Aspect.AIR, 32)
                         .add(Aspect.FIRE, 32)
                         .add(Aspect.METAL, 32),
-                stack("create", "potato_cannon"),
+                wildcard("create", "potato_cannon"),
                 stack("thaumcraft", "alchemical_construct"),
                 stack("thaumcraft", "bellows"),
                 stack("thaumcraft", "air_shard"),
@@ -493,6 +494,21 @@ public final class ThaumcraftRecipes {
             LOGGER.error("配方 {} 的材料或产物缺失，已跳过注册", research);
         }
         return missing;
+    }
+
+    /** 与本体 {@link thaumcraft.api.crafting.InfusionRecipe#wildcard} 一致：只比对物品类型，忽略耐久。 */
+    private static ItemStack wildcard(String namespace, String path) {
+        Item item = BuiltInRegistries.ITEM.getOptional(
+                ResourceLocation.fromNamespaceAndPath(namespace, path)).orElse(Items.AIR);
+        if (item == Items.AIR) {
+            LOGGER.error("找不到可损耗物品 {}:{}，相关配方将不会注册", namespace, path);
+            return ItemStack.EMPTY;
+        }
+        return thaumcraft.api.crafting.InfusionRecipe.wildcard(item);
+    }
+
+    private static ItemStack wildcard(Item item) {
+        return thaumcraft.api.crafting.InfusionRecipe.wildcard(item);
     }
 
     private static ItemStack stack(String namespace, String path) {

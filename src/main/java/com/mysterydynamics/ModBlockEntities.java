@@ -24,8 +24,6 @@ import com.mysterydynamics.block.EngineeringConstructBlock;
 import com.mysterydynamics.block.EssentiaIntegrationBlockEntity;
 import com.mysterydynamics.block.MechanicalPillarBlockEntity;
 import com.mysterydynamics.block.EssentiaIntegrationStationBlock;
-import com.mysterydynamics.block.ReinforcedEssentiaTankBlock;
-import com.mysterydynamics.block.ReinforcedEssentiaTankBlockEntity;
 import com.mysterydynamics.block.StationBlock;
 import com.mysterydynamics.block.MatrixHubBlock;
 import com.mysterydynamics.item.MatrixHubItem;
@@ -157,11 +155,6 @@ public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
                             largeCentrifugeCasingType(), pos, state),
                     LARGE_CENTRIFUGE_CASING.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReinforcedEssentiaTankBlockEntity>> REINFORCED_ESSENTIA_TANK_BE =
-            BLOCK_ENTITY_TYPES.register("reinforced_essentia_tank", () -> BlockEntityType.Builder.of(
-                    (pos, state) -> new ReinforcedEssentiaTankBlockEntity(
-                            reinforcedEssentiaTankType(), pos, state),
-                    REINFORCED_ESSENTIA_TANK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EssentiaIntegrationBlockEntity>> ESSENTIA_INTEGRATION_BE =
             BLOCK_ENTITY_TYPES.register("essentia_integration", () -> BlockEntityType.Builder.of(
@@ -213,9 +206,6 @@ public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         return LARGE_CENTRIFUGE_CASING_BE.get();
     }
 
-    private static BlockEntityType<?> reinforcedEssentiaTankType() {
-        return REINFORCED_ESSENTIA_TANK_BE.get();
-    }
 
     private static BlockEntityType<?> essentiaIntegrationType() {
         return ESSENTIA_INTEGRATION_BE.get();

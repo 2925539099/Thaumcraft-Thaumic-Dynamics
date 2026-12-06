@@ -14,11 +14,9 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -28,8 +26,13 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchApi;
 import thaumcraft.api.wands.WandApi;
 
-/** 加固源质储罐：可接受源质管道输入的容器方块，支持水平四向摆放。 */
-public class ReinforcedEssentiaTankBlock extends HorizontalDirectionalBlock implements EntityBlock {
+/**
+ * 加固源质储罐：源质集成存储站的结构部件。
+ *
+ * <p>本身<b>不</b>储存源质，也不接源质管道——源质统一由整座存储站的主控方块实体管理。
+ * 单独放置时只是装饰方块，需要正确工具才能掉落。</p>
+ */
+public class ReinforcedEssentiaTankBlock extends HorizontalDirectionalBlock {
 
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
 
@@ -107,11 +110,5 @@ public class ReinforcedEssentiaTankBlock extends HorizontalDirectionalBlock impl
         return EssentiaIntegrationStructure.form(level, origin)
                 ? ItemInteractionResult.SUCCESS
                 : ItemInteractionResult.FAIL;
-    }
-
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ReinforcedEssentiaTankBlockEntity(
-                ModBlockEntities.REINFORCED_ESSENTIA_TANK_BE.get(), pos, state);
     }
 }

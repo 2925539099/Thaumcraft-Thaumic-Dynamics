@@ -1,6 +1,5 @@
 package com.mysterydynamics.compat;
 
-import com.mysterydynamics.ModBlocks;
 import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.MatrixHubBlock;
 import net.minecraft.ChatFormatting;
@@ -13,37 +12,33 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
-import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
-import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
-import thaumcraft.common.items.FortressArmorItem;
-import thaumcraft.common.research.TCResearchManager;
 
 /**
  * 矩阵枢纽的 Jade（玉）方块信息。
  *
- * <p>原版符文矩阵的信息由 {@code thaumcraft.integration.jade.ThaumcraftJadePlugin} 提供，但它的
- * 客户端组件是按<b>方块类</b> {@code InfusionMatrixBlock} 注册的——矩阵枢纽是另一个方块类，
- * 所以拿不到那几行。这里按同样的字段与同样的翻译键补一份，只作用于矩阵枢纽。</p>
+ * <p>神秘时代本体的 {@code ThaumcraftJadePlugin} 服务端数据 provider 是按<b>方块实体类</b>
+ * {@code InfusionMatrixBlockEntity} 注册的，矩阵枢纽用的正是这个方块实体，所以数据本来就已经发下来了；
+ * 缺的只是客户端组件——本体的客户端组件按<b>方块类</b> {@code InfusionMatrixBlock} 注册，
+ * 枢纽是另一个方块类，渲染不出来。</p>
  *
- * <p>信息内容与原版一致：未成型时提示"未激活"，成型后显示对称度，注魔中再显示不稳定度与剩余源质。
- * 未完成 INFUSION 研究时与原版一样显示锁定提示（戴揭示之护目镜可无视）。</p>
+ * <p>因此这里<b>不再自己采集数据</b>（重复采集会覆盖本体字段，之前失衡度取反就是由此而来），
+ * 只按本体完全相同的字段与翻译键渲染，保证与符文矩阵逐行一致：
+ * 未激活 → 未激活提示；激活 → 失衡度；注魔中 → 不稳定度 + 剩余源质；未完成研究 → 锁定提示。</p>
  */
 @WailaPlugin
 public final class MatrixHubJadePlugin implements IWailaPlugin {
 
     private static final ResourceLocation UID =
-            ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "matrix_hub");
-    private static final String RESEARCH = "INFUSION";
-    private static final String KEY = "MysteryDynamicsHub";
+            ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "matrix_hub_tooltip");
     private static final MatrixHubProvider PROVIDER = new MatrixHubProvider();
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(PROVIDER, InfusionMatrixBlockEntity.class);
+        // 服务端数据由本体 provider 提供（同一个方块实体类），这里不重复注册
     }
 
     @Override
@@ -51,7 +46,8 @@ public final class MatrixHubJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(PROVIDER, MatrixHubBlock.class);
     }
 
-    private static final class MatrixHubProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+    /** 只渲染，不采集：字段与语义完全照搬本体 {@code ThaumcraftJadePlugin.MATRIX}。 */
+    private static final class MatrixHubProvider implements IBlockComponentProvider {
 
         @Override
         public ResourceLocation getUid() {
@@ -59,39 +55,8 @@ public final class MatrixHubJadePlugin implements IWailaPlugin {
         }
 
         @Override
-        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            // 只给矩阵枢纽发数据；原版符文矩阵走它自己的 provider
-            if (!accessor.getBlockState().is(ModBlocks.MATRIX_HUB.get())) {
-                return;
-            }
-            if (!(accessor.getBlockEntity() instanceof InfusionMatrixBlockEntity matrix)) {
-                return;
-            }
-            // 本体的 provider 也会给枢纽写 Locked/Active/Symmetry，键名相同会互相覆盖，所以放进自己的子标签
-            CompoundTag hub = new CompoundTag();
-            data.put(KEY, hub);
-            boolean revealed = accessor.getPlayer() != null
-                    && (FortressArmorItem.revealsNodes(accessor.getPlayer())
-                            || TCResearchManager.has(accessor.getPlayer(), RESEARCH));
-            if (!revealed) {
-                hub.putString("Locked", RESEARCH);
-                return;
-            }
-            hub.putBoolean("Active", matrix.active());
-            hub.putBoolean("Crafting", matrix.crafting());
-            hub.putInt("Instability", matrix.instability());
-            // 原版 symmetry() 是"不平衡度"（负数=更稳定），显示侧取反，
-            // 让稳定度以正数呈现：加装稳定物时数值上升，与原版祭坛的观感一致。
-            hub.putInt("Symmetry", -matrix.symmetry());
-            matrix.remainingEssentia().save(hub, "Remaining");
-        }
-
-        @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!accessor.getServerData().contains(KEY)) {
-                return;
-            }
-            CompoundTag data = accessor.getServerData().getCompound(KEY);
+            CompoundTag data = accessor.getServerData();
             if (data.contains("Locked")) {
                 tooltip.add(Component.translatable("jade.thaumcraft.locked",
                                 Component.translatable("tc.research_name." + data.getString("Locked")))
@@ -105,14 +70,18 @@ public final class MatrixHubJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("jade.thaumcraft.matrix_inactive"));
                 return;
             }
-            tooltip.add(Component.translatable("jade.thaumcraft.symmetry", data.getInt("Symmetry")));
+            // 与本体一致：直接显示 symmetry() 原值，正负号语义交给玩家按原版习惯理解
+            int imbalance = data.getInt("Symmetry");
+            tooltip.add(Component.translatable("jade.thaumcraft.symmetry",
+                    imbalance > 0 ? "+" + imbalance : Integer.toString(imbalance)));
             if (data.getBoolean("Crafting")) {
                 tooltip.add(Component.translatable("jade.thaumcraft.instability", data.getInt("Instability")));
                 AspectList remaining = AspectList.load(data, "Remaining");
                 for (Aspect aspect : remaining.aspects()) {
                     int amount = remaining.amount(aspect);
                     if (amount > 0) {
-                        tooltip.add(Component.translatable("jade.thaumcraft.aspect", aspect.displayName(), amount));
+                        tooltip.add(Component.translatable("jade.thaumcraft.aspect",
+                                aspect.displayName(), amount));
                     }
                 }
             }

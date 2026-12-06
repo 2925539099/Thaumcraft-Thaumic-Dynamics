@@ -49,15 +49,12 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public void initialize() {
-        // Create 在 initialize() 里按 lastCapacityProvided 减去旧网络容量。
-        // 若此时 cachedEfficiency 仍为 0，getGeneratedSpeed() 会返回 0，
-        // 旧容量减不掉，随后新容量再加一次，造成读档后容量翻倍。
-        // 优先使用 NBT 中恢复的缓存；老存档没有缓存时再现场扫描。
+        // Create 的 initialize() 会按 NBT 恢复的 lastCapacityProvided 把本方块的
+        // 容量重新登记进网络，增量由网络自己记账，这里不能额外改动这个字段。
+        // 只要保证扫描缓存已就绪，getGeneratedSpeed / calculateAddedStressCapacity
+        // 在初始化时就能给出正确值。
         if (level != null && !level.isClientSide && cachedEfficiency <= 0.0F) {
             refreshBoilerState();
-        }
-        if (level != null && !level.isClientSide) {
-            repairStaleNetworkCapacity();
         }
         super.initialize();
     }
@@ -98,16 +95,34 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
         if (!isLowerHalf()) {
             return 0.0F;
         }
+        // 读档瞬间锅炉状态还没扫描到（cachedEfficiency 为 0）时，先用存档记录的转速。
+        // KineticNetwork.addSilently 用 `lastCapacity * |getGeneratedSpeed()|` 从“未加载容量”里
+        // 扣除本方块，这里若返回 0，扣除项为 0，旧总量就会残留，随后实时贡献再加一遍 → 每次读档涨一份。
+        if (cachedEfficiency <= 0.0F && Math.abs(lastGeneratedSpeed) > 0.001F) {
+            return lastGeneratedSpeed;
+        }
         return generatedSpeedFor(cachedEfficiency);
     }
 
+    /**
+     * 与 Create 蒸汽引擎轴（{@code PoweredShaftBlockEntity}）完全一致的写法：
+     * 取值时同步记录 {@code lastCapacityProvided}。
+     *
+     * <p>Create 存档时只在这个字段非 0 时写入 {@code Network.AddedCapacity}，读档时
+     * {@code KineticNetwork.addSilently(...)} 靠它把本方块从“未加载容量”里扣掉。
+     * 不记录就会导致每次重进游戏网络容量多算一份本方块的应力。</p>
+     */
     @Override
     public float calculateAddedStressCapacity() {
         float capacity = isLowerHalf() ? capacityFor(cachedEfficiency) : 0.0F;
-        // Create 会把它存进 NBT，区块重新加载时按这个值把容量加回网络
-        lastCapacityProvided = capacity;
+        if (capacity > 0.0F) {
+            // 只记录有效值：读档瞬间 efficiency 还是 0 时若把字段清成 0，
+            // 存档里的 AddedCapacity 就丢了，下次读档无法扣除。
+            this.lastCapacityProvided = capacity;
+        }
         return capacity;
     }
+
 
     /** 与蒸汽引擎一致：效率越高，转速档位越高；最大应力固定为 147456 SU。 */
     private float generatedSpeedFor(float efficiency) {
@@ -125,13 +140,21 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
         return 1 + (int) Math.min(2.0D, Math.floor(efficiency * 4.0F));
     }
 
+    /**
+     * 单台涡轮机的应力输出，与 Create 蒸汽引擎一致：
+     * <b>同一台锅炉的所有涡轮机合计不超过锅炉的应力总值</b>，因此每台只拿
+     * {@code min(锅炉上限 / 引擎数, MAX_STRESS)}。
+     *
+     * <p>锅炉上限按实际热等级换算（供水不足会压低它）；超频让锅炉上限翻倍。
+     * 单台接锅炉时即为 {@code min(锅炉上限, MAX_STRESS)}。</p>
+     */
     private float capacityFor(float efficiency) {
         if (efficiency <= 0.0F) {
             return 0.0F;
         }
-        float perEngineMax = Math.min(MAX_STRESS,
+        float perTurbine = Math.min(MAX_STRESS,
                 currentBoilerTotalStress / Math.max(1, currentEngineCount));
-        return perEngineMax / (16.0F * speedModifierFor(efficiency));
+        return perTurbine / (16.0F * speedModifierFor(efficiency));
     }
 
     /**
@@ -159,8 +182,12 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
                     // 只取效率最高的那台锅炉的超频状态，不被最后扫到的那台覆盖
                     overclock = infernal.isOverclock();
                     engines = Math.max(1, infernal.boiler.attachedEngines);
-                    totalStress = infernal.isOverclock()
-                            ? BOILER_TOTAL_STRESS * 2.0F : BOILER_TOTAL_STRESS;
+                    // 锅炉的应力上限按原版公式的实际热等级换算（供水、体积不足都会压低它），
+                    // 超频维持原本的两倍处理。
+                    int heat = Math.max(0, Math.min(18,
+                            InfernalBoilerData.actualHeat(infernal.boiler, infernal.getTotalTankSize())));
+                    float stress = heat * 16.0F * InfernalBoilerData.ENGINE_STRESS;
+                    totalStress = overclock ? stress * 2.0F : stress;
                 }
                 continue;
             }
@@ -235,27 +262,24 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     /** 炼狱锅炉效率：必须有热量且有水（储水或管道供水），不接受岩浆等其他流体。 */
+    /**
+     * 炼狱锅炉的效率完全走 Create 原版公式（{@code BoilerData#getEngineEfficiency}）：
+     * 实际热等级同时受热量、供水与体积限制，引擎数不超过实际热等级时效率为 1，否则按比例衰减。
+     *
+     * <p>不再回退到「热量 / 引擎数」的估算：那条路径绕过了供水量，没水也会转。</p>
+     */
     private static float infernalEfficiency(InfernalBoilerBlockEntity infernal) {
-        if (infernal.boiler == null || infernal.boiler.activeHeat <= 0 || !hasWater(infernal)) {
+        if (infernal.boiler == null) {
             return 0.0F;
         }
-        float efficiency = infernal.boiler.getEngineEfficiency(infernal.getTotalTankSize());
-        if (efficiency <= 0.0F) {
-            // 锅炉还没把本涡轮机计入引擎数（刚放下 / 客户端尚未同步）时按热量估算
-            int engines = Math.max(1, infernal.boiler.attachedEngines);
-            efficiency = infernal.boiler.activeHeat / (float) engines;
+        int size = infernal.getTotalTankSize();
+        if (InfernalBoilerData.actualHeat(infernal.boiler, size) <= 0) {
+            // 没有水或没有热量：锅炉不产应力
+            return 0.0F;
         }
-        return Math.min(1.0F, efficiency);
+        return Math.min(1.0F, infernal.boiler.getEngineEfficiency(size));
     }
 
-    private static boolean hasWater(InfernalBoilerBlockEntity infernal) {
-        var fluid = infernal.getTankInventory().getFluid();
-        // Fluid#is(TagKey) 与 Fluid#builtInRegistryHolder() 均已废弃；
-        // FluidStack#is(TagKey) 未废弃，且内部实现与被废弃的那条完全一致。
-        boolean storedWater = !fluid.isEmpty() && fluid.is(FluidTags.WATER);
-        // 锅炉的管道输入只接受水，供水量 > 0 也算有水
-        return storedWater || infernal.boiler.waterSupply > 0.0F;
-    }
 
     public static int countTurbinesForTank(FluidTankBlockEntity tank) {
         if (tank == null || tank.getLevel() == null) {
@@ -318,8 +342,7 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
                     .withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.literal("    ").append(Component.translatable(
                             "mystery_dynamics.goggles.arcane_turbine.total_stress_cap",
-                            String.format("%,.0f", infernalOverclock
-                                    ? BOILER_TOTAL_STRESS * 2.0F : BOILER_TOTAL_STRESS)))
+                            String.format("%,.0f", currentBoilerTotalStress)))
                     .withStyle(ChatFormatting.GRAY));
             added = true;
         }
@@ -410,6 +433,7 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
                          boolean clientPacket) {
         tag.putInt("TurbineDirection", movementDirection);
         tag.putFloat("CachedEfficiency", cachedEfficiency);
+        tag.putFloat("LastGeneratedSpeed", lastGeneratedSpeed);
         tag.putInt("EngineCount", currentEngineCount);
         tag.putFloat("BoilerTotalStress", currentBoilerTotalStress);
         tag.putBoolean("InfernalAttached", infernalAttached);
@@ -428,6 +452,9 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
         if (tag.contains("CachedEfficiency")) {
             cachedEfficiency = tag.getFloat("CachedEfficiency");
         }
+        if (tag.contains("LastGeneratedSpeed")) {
+            lastGeneratedSpeed = tag.getFloat("LastGeneratedSpeed");
+        }
         if (tag.contains("EngineCount")) {
             currentEngineCount = Math.max(1, tag.getInt("EngineCount"));
         }
@@ -440,21 +467,6 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
         if (tag.contains("InfernalOverclock")) {
             infernalOverclock = tag.getBoolean("InfernalOverclock");
         }
-        if (!clientPacket) {
-            repairStaleNetworkCapacity();
-        }
     }
 
-    /**
-     * 旧版本读档时 cachedEfficiency 还是 0，Create 在 initialize() 中
-     * 用 0 转速减旧容量，导致旧容量残留；这里在初始化前把本方块记录的
-     * AddedCapacity 提升到存档网络容量，确保旧容量能被完整扣除一次。
-     * 正常的存档不会触发这个分支。
-     */
-    private void repairStaleNetworkCapacity() {
-        float speed = Math.abs(getGeneratedSpeed());
-        if (speed > 0.001F && capacity > lastCapacityProvided * speed + 1.0F) {
-            lastCapacityProvided = capacity / speed;
-        }
-    }
 }

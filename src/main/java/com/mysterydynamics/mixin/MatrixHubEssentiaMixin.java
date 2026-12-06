@@ -45,9 +45,6 @@ public abstract class MatrixHubEssentiaMixin {
     @Shadow
     private int recipeExperience;
 
-    @Shadow
-    private AspectList recipeEssentia;
-
     /** 最近一次从桩里成功取到源质的游戏刻。 */
     @Unique
     private long mysterydynamics$lastPillarSupplyTick = Long.MIN_VALUE;
@@ -104,8 +101,10 @@ public abstract class MatrixHubEssentiaMixin {
         if (!self.getBlockState().is(ModBlocks.MATRIX_HUB.get())) {
             return period;
         }
-        // 只加速源质阶段：经验阶段每周期扣 1 级经验，加速会让经验和魔法伤害成倍来得更快。
-        if (this.recipeExperience > 0 || this.recipeEssentia == null || this.recipeEssentia.visSize() <= 0) {
+        // 经验阶段不加速：每周期扣 1 级经验，加速会让经验和魔法伤害成倍来得更快。
+        // 其余阶段一律加速——源质阶段按管道实际吞吐，材料阶段（源质已抽完、还在吃基座物品）
+        // 与收尾阶段按桩数加成，因此加装机械注魔桩会同时缩短材料吸收的耗时。
+        if (this.recipeExperience > 0) {
             return period;
         }
         Level level = self.getLevel();
