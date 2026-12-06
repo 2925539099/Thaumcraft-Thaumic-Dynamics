@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
 import thaumcraft.common.essentia.EssentiaHandler;
 import thaumcraft.common.network.LegacyNetworkEffects;
@@ -39,6 +41,12 @@ public abstract class MatrixHubEssentiaMixin {
     /** 注魔汲取速度封顶：每秒最多处理这么多个源质。 */
     private static final int MAX_ESSENTIA_PER_SECOND = 10;
     private static final int[][] CORNERS = {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
+
+    @Shadow
+    private int recipeExperience;
+
+    @Shadow
+    private AspectList recipeEssentia;
 
     /** 最近一次从桩里成功取到源质的游戏刻。 */
     @Unique
@@ -94,6 +102,10 @@ public abstract class MatrixHubEssentiaMixin {
         int period = Math.max(base, countDelay);
         BlockEntity self = (BlockEntity) (Object) this;
         if (!self.getBlockState().is(ModBlocks.MATRIX_HUB.get())) {
+            return period;
+        }
+        // 只加速源质阶段：经验阶段每周期扣 1 级经验，加速会让经验和魔法伤害成倍来得更快。
+        if (this.recipeExperience > 0 || this.recipeEssentia == null || this.recipeEssentia.visSize() <= 0) {
             return period;
         }
         Level level = self.getLevel();

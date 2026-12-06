@@ -29,7 +29,6 @@ import java.util.List;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchBookApi;
-import thaumcraft.common.registry.TCBlockEntityTypes;
 
 /** 客户端注册（专用服务器不会加载本类）。 */
 @EventBusSubscriber(modid = MysteryDynamics.MODID, value = Dist.CLIENT)
@@ -107,7 +106,8 @@ public final class ClientEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TCBlockEntityTypes.INFUSION_MATRIX.get(), MatrixHubRenderer::new);
+        // 不替换本体的注魔矩阵渲染器：矩阵枢纽由 InfusionMatrixRendererMixin 接管，
+        // 普通矩阵继续用本体的渲染器（含它更大的渲染包围盒和注魔特效）。
         event.registerBlockEntityRenderer(ModBlockEntities.REDSTONE_ENGINE_BE.get(), RedstoneEngineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFERNAL_BOILER_BE.get(),
                 InfernalBoilerRenderer::new);

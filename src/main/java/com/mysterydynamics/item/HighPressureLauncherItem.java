@@ -93,6 +93,14 @@ public class HighPressureLauncherItem extends PotatoCannonItem {
     @Override
     @SuppressWarnings("removal")
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(SimpleCustomRenderer.create(this, new HighPressureLauncherRenderer()));
+        ClientRenderer.register(this, consumer);
+    }
+
+    // Keep renderer bytecode in a separately loaded class: item registration also runs
+    // on dedicated servers, where BlockEntityWithoutLevelRenderer does not exist.
+    private static final class ClientRenderer {
+        private static void register(HighPressureLauncherItem item, Consumer<IClientItemExtensions> consumer) {
+            consumer.accept(SimpleCustomRenderer.create(item, new HighPressureLauncherRenderer()));
+        }
     }
 }

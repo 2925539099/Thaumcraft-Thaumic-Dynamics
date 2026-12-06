@@ -106,13 +106,24 @@ public class InfusionPillarBlock extends Block implements EntityBlock {
      */
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
-        if (!state.is(next.getBlock()) && !level.isClientSide && !RESTORING.get()) {
+        if (!state.is(next.getBlock()) && !level.isClientSide && !moved && !RESTORING.get()) {
             RESTORING.set(true);
             try {
-                BlockPos lower = state.getValue(UPPER) ? pos.below() : pos;
+                boolean upperHalf = state.getValue(UPPER);
+                BlockPos lower = upperHalf ? pos.below() : pos;
                 BlockPos upper = lower.above();
-                restore(level, lower, ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get().defaultBlockState());
-                restore(level, upper, ModBlocks.UNTUNED_ESSENTIA_SPLITTER.get().defaultBlockState());
+                // 被破坏的这一格总是恢复；另一半只在它确实还是配对的另一半柱子时才恢复，
+                // 否则一根落单的半截柱子每拆一次就会凭空多出一块建材。
+                BlockPos partner = upperHalf ? lower : upper;
+                BlockState partnerState = level.getBlockState(partner);
+                boolean partnerIsPair = partnerState.is(ModBlocks.INFUSION_PILLAR.get())
+                        && partnerState.getValue(UPPER) != upperHalf;
+                if (!upperHalf || partnerIsPair) {
+                    restore(level, lower, ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get().defaultBlockState());
+                }
+                if (upperHalf || partnerIsPair) {
+                    restore(level, upper, ModBlocks.UNTUNED_ESSENTIA_SPLITTER.get().defaultBlockState());
+                }
             } finally {
                 RESTORING.set(false);
             }

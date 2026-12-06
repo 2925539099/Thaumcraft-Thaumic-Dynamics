@@ -33,6 +33,18 @@ public class TravelerBootsItem extends TCItemBehaviors.TravellerBootsItem implem
         return ModItems.TRAVELER_BOOTS_MATERIAL;
     }
 
+    /**
+     * 铁砧修复按本物品自己的材料（神秘锭）判定。
+     *
+     * <p>原版 {@code ArmorItem.isValidRepairItem} 读的是父类构造时写死的私有材料字段（旅行者之靴，修复材料为空），
+     * 只覆写 {@link #getMaterial()} 不会影响它，所以以前战靴放进铁砧配神秘锭没有结果。</p>
+     */
+    @Override
+    public boolean isValidRepairItem(net.minecraft.world.item.ItemStack stack,
+                                     net.minecraft.world.item.ItemStack repairCandidate) {
+        return getMaterial().value().repairIngredient().get().test(repairCandidate);
+    }
+
     @Override
     public int getDefense() {
         return 3;

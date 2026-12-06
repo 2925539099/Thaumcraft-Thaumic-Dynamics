@@ -391,8 +391,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
         if (accepted > 0) {
             fireEssentia += accepted;
             setChanged();
-            sendData();
-            notifyUpdate();
+            notifyUpdate(); // notifyUpdate 本身就会 setChanged + sendData，不再重复发包
         }
         return accepted;
     }
@@ -420,8 +419,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
         fireEssentia = aspects == null ? 0
                 : Math.max(0, Math.min(MAX_FIRE_ESSENTIA, aspects.getAmount(Aspect.FIRE)));
         setChanged();
-        sendData();
-        notifyUpdate();
+        notifyUpdate(); // notifyUpdate 本身就会 setChanged + sendData，不再重复发包
     }
 
     @Override
@@ -442,8 +440,7 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
         }
         fireEssentia -= amount;
         setChanged();
-        sendData();
-        notifyUpdate();
+        notifyUpdate(); // notifyUpdate 本身就会 setChanged + sendData，不再重复发包
         return true;
     }
 

@@ -248,7 +248,9 @@ public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBloc
                             .strength(3.0F, 25.0F)
                             .sound(SoundType.STONE)
                             .noOcclusion()
-                            .noLootTable()));
+                            .noLootTable()
+                            // 活塞推动会让拆柱逻辑在新旧两处各恢复一次建材（刷构材和分流端）
+                            .pushReaction(PushReaction.BLOCK)));
 
     /** 仅用于加载 3×3×3 集成存储模型，不放置、不显示在创造模式。 */
     public static final DeferredBlock<EssentiaIntegrationStationBlock> ESSENTIA_INTEGRATION_STATION =
@@ -257,7 +259,8 @@ public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBloc
                             .noOcclusion()
                             .noLootTable()
                             .requiresCorrectToolForDrops()
-                            .strength(4.0F, 20.0F)));
+                            .strength(4.0F, 20.0F)
+                            .pushReaction(PushReaction.BLOCK)));
 
     /** 加固源质储罐：可接受源质管道输入的容器方块。 */
     public static final DeferredBlock<ReinforcedEssentiaTankBlock> REINFORCED_ESSENTIA_TANK =

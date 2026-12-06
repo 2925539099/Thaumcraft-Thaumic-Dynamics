@@ -117,11 +117,15 @@ public abstract class InfusionAltarStructureMixin {
                             return;
                         }
                     } else if (corner) {
-                        boolean ok = layer == 0
-                                ? (state.is(TCBlocks.ARCANE_STONE_BRICKS.get())
-                                        || state.is(ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get()))
-                                : (state.is(TCBlocks.ARCANE_STONE.get())
-                                        || state.is(ModBlocks.UNTUNED_ESSENTIA_SPLITTER.get()));
+                        // 每个角必须成对：构材上面是分流端，奥术石砖上面是奥术石。
+                        // 混搭成对以外的组合会在拆柱时换成另一种建材（奥术石变分流端、分流端被吞）。
+                        BlockState lowerState = layer == 0 ? state : level.getBlockState(pos.below());
+                        BlockState upperState = layer == 0 ? level.getBlockState(pos.above()) : state;
+                        boolean customPair = lowerState.is(ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get())
+                                && upperState.is(ModBlocks.UNTUNED_ESSENTIA_SPLITTER.get());
+                        boolean vanillaPair = lowerState.is(TCBlocks.ARCANE_STONE_BRICKS.get())
+                                && upperState.is(TCBlocks.ARCANE_STONE.get());
+                        boolean ok = customPair || vanillaPair;
                         if (!ok) {
                             cir.setReturnValue(false);
                             return;

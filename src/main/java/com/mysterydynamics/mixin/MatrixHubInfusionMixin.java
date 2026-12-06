@@ -130,6 +130,8 @@ public abstract class MatrixHubInfusionMixin {
     private void mysterydynamics$halveInstability(Player player, CallbackInfoReturnable<Boolean> cir) {
         if (Boolean.TRUE.equals(cir.getReturnValue()) && mysterydynamics$isHub()) {
             this.instability = this.symmetry + this.recipeInstability / 2;
+            // 每次注魔重新计数，上一次剩下的半次增长不带到这一次
+            mysterydynamics$growthPending = 0;
         }
     }
 

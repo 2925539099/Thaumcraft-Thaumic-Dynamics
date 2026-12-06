@@ -111,7 +111,10 @@ public class InfernalBoilerCasingBlockEntity extends FluidTankBlockEntity
 
     private IFluidHandler handler() {
         InfernalBoilerBlockEntity controller = controller();
-        return controller == null ? getTankInventory() : controller.boiler.createHandler();
+        // 没有主控时不收水：外壳自己的储罐不存档，灌进去的水重进世界就没了
+        return controller == null
+                ? net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler.INSTANCE
+                : controller.boiler.createHandler();
     }
 
     @Override
