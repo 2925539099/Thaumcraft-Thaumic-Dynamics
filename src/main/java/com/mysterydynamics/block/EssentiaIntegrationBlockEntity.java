@@ -23,7 +23,6 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
         implements IAspectContainer, IAspectSource, IEssentiaTransport {
 
     public static final int CAPACITY = 3500;
-    private static final AspectList EMPTY = new AspectList();
 
     private final AspectList aspects = new AspectList();
     private boolean formed;
@@ -61,6 +60,11 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
         this.owner = origin.immutable();
         this.controller = worldPosition.equals(owner);
         setChanged();
+    }
+
+    /** 成型时记录的主控（底层中心）位置；未成型的方块返回 null。 */
+    public BlockPos ownerPos() {
+        return owner == null || owner.equals(BlockPos.ZERO) ? null : owner;
     }
 
     private EssentiaIntegrationBlockEntity controllerBE() {
@@ -129,7 +133,8 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
         int taken = Math.min(amount, be.aspects.amount(aspect));
         if (taken <= 0) return 0;
         be.aspects.remove(aspect, taken);
-        be.setChanged();
+        // 以前取出只标脏不同步，客户端显示的存量一直停在旧值
+        be.syncAspects();
         return taken;
     }
 
@@ -190,7 +195,11 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos,
                                   net.minecraft.world.level.block.state.BlockState state,
                                   EssentiaIntegrationBlockEntity be) {
-        if (level.isClientSide || !be.isPort()) return;
+        if (level.isClientSide) return;
+        if (be.controller && level.getGameTime() % 10L == 0L) {
+            be.flushSync();
+        }
+        if (!be.isPort()) return;
         EssentiaIntegrationBlockEntity controller = be.controllerBE();
         if (controller == null || controller.aspects.totalAmount() >= CAPACITY) return;
         for (Direction direction : Direction.values()) {
@@ -216,9 +225,17 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
                 pos.getX() + 2.0D, pos.getY() + 3.0D, pos.getZ() + 2.0D).inflate(0.5D);
     }
 
+    /** 存量有变化：标脏，并在下一个 10 刻节拍统一发一次方块更新（以前每加 1 点就发一个包）。 */
     private void syncAspects() {
         setChanged();
-        if (level != null && !level.isClientSide) {
+        syncPending = true;
+    }
+
+    private boolean syncPending;
+
+    private void flushSync() {
+        if (syncPending && level != null && !level.isClientSide) {
+            syncPending = false;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
@@ -227,7 +244,8 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
     public AspectList getAspects() {
         if (controller) return aspects;
         EssentiaIntegrationBlockEntity be = controllerBE();
-        return be != null ? be.aspects : EMPTY;
+        // 空列表每次新建：以前共用一个静态 EMPTY，调用方改了它会影响所有站
+        return be != null ? be.aspects : new AspectList();
     }
 
     @Override

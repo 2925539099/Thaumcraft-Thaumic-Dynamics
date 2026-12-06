@@ -39,6 +39,8 @@ public final class HighPressureProjectileEvents {
     /** 猪灵仇恨持续时间，与原版 PiglinAi 一致（600 Tick）。 */
     private static final long ANGER_TICKS = 600L;
 
+    private static final String EFFECT_DONE_TAG = "mystery_dynamics_effect_done";
+
     private HighPressureProjectileEvents() {
     }
 
@@ -64,7 +66,10 @@ public final class HighPressureProjectileEvents {
         }
     }
 
-    @SubscribeEvent
+    /**
+     * 最低优先级：领地/保护模组在更高优先级取消命中时，这里收不到事件，爆炸和雷击也就不会发生。
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void onImpact(ProjectileImpactEvent event) {
         if (!(event.getProjectile() instanceof PotatoProjectileEntity projectile)
                 || projectile.level().isClientSide) {
@@ -99,6 +104,12 @@ public final class HighPressureProjectileEvents {
         if (!(event.getRayTraceResult() instanceof EntityHitResult entityHit)) {
             return;
         }
+        // Create 对某些目标（已死亡、有护盾的凋灵等）命中后不销毁弹体，弹体继续飞、事件每刻再触发；
+        // 一发弹只结算一次特殊效果，避免一发源动之焰连环爆炸、一发避雷针连劈几道雷。
+        if (projectile.getPersistentData().getBoolean(EFFECT_DONE_TAG)) {
+            return;
+        }
+        projectile.getPersistentData().putBoolean(EFFECT_DONE_TAG, true);
 
         if (ammo.is(TCItems.ALUMENTUM.get())) {
             explode(projectile, hit, 2.0F);

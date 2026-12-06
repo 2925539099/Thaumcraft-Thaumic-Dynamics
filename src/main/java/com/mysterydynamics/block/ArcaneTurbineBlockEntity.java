@@ -153,10 +153,11 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
             InfernalBoilerBlockEntity infernal = adjacentInfernalBoiler(neighborPos, blockEntity);
             if (infernal != null) {
                 infernalFound = true;
-                overclock = infernal.isOverclock();
                 float efficiency = infernalEfficiency(infernal);
                 if (efficiency > best) {
                     best = efficiency;
+                    // 只取效率最高的那台锅炉的超频状态，不被最后扫到的那台覆盖
+                    overclock = infernal.isOverclock();
                     engines = Math.max(1, infernal.boiler.attachedEngines);
                     totalStress = infernal.isOverclock()
                             ? BOILER_TOTAL_STRESS * 2.0F : BOILER_TOTAL_STRESS;
@@ -339,6 +340,7 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
         if (hasSource() && Math.abs(current) > 0.001F && Math.abs(generated) > 0.001F
                 && Math.signum(current) != Math.signum(generated)) {
             movementDirection = current > 0.0F ? 1 : -1;
+            setChanged();
         }
         super.updateGeneratedRotation();
     }
@@ -348,6 +350,10 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
      * 此时返回 false，由方块提示“方向由网络锁定”。
      */
     public boolean toggleDirection() {
+        // 网络里还有别的动力源时不翻：翻过去会和它方向冲突，Create 直接把涡轮机打成掉落物
+        if (level != null && !level.isClientSide && hasOtherGenerator()) {
+            return false;
+        }
         boolean before = isReversed();
         movementDirection *= -1;
         lastEfficiency = -1.0F;
@@ -364,6 +370,22 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
 
     public boolean isReversed() {
         return movementDirection < 0;
+    }
+
+    /** 网络里是否有本机以外、正在输出转速的动力源（同傀儡动力系统的判断）。 */
+    private boolean hasOtherGenerator() {
+        if (!hasNetwork()) {
+            return false;
+        }
+        for (com.simibubi.create.content.kinetics.base.KineticBlockEntity member
+                : getOrCreateNetwork().members.keySet()) {
+            if (member != this
+                    && member instanceof com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity generator
+                    && generator.getGeneratedSpeed() != 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 上半部分跟随下半部分的转速；下半部分直接读取自身转速。 */

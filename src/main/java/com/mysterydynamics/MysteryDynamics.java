@@ -277,7 +277,8 @@ public class MysteryDynamics {
                     INFERNAL_BOILER_CASING.get(), INFERNAL_BOILER_SHELL.get(),
                     LARGE_CENTRIFUGE_CONTROLLER.get(), LARGE_CENTRIFUGE_CASING.get(),
                     LARGE_CENTRIFUGE_INPUT.get(), LARGE_CENTRIFUGE_INPUT_PORT.get(),
-                    LARGE_CENTRIFUGE_OUTPUT_PORT.get())) {
+                    LARGE_CENTRIFUGE_OUTPUT_PORT.get(), INFUSION_PILLAR.get(),
+                    ESSENTIA_INTEGRATION_STATION.get())) {
                 // 多方块部件被装置带走会留下失联的隐形方块。
                 com.simibubi.create.api.contraption.ContraptionMovementSetting.REGISTRY.register(
                         block, () -> com.simibubi.create.api.contraption.ContraptionMovementSetting.UNMOVABLE);

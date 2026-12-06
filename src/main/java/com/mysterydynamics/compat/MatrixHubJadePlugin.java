@@ -38,6 +38,7 @@ public final class MatrixHubJadePlugin implements IWailaPlugin {
     private static final ResourceLocation UID =
             ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "matrix_hub");
     private static final String RESEARCH = "INFUSION";
+    private static final String KEY = "MysteryDynamicsHub";
     private static final MatrixHubProvider PROVIDER = new MatrixHubProvider();
 
     @Override
@@ -66,25 +67,31 @@ public final class MatrixHubJadePlugin implements IWailaPlugin {
             if (!(accessor.getBlockEntity() instanceof InfusionMatrixBlockEntity matrix)) {
                 return;
             }
+            // 本体的 provider 也会给枢纽写 Locked/Active/Symmetry，键名相同会互相覆盖，所以放进自己的子标签
+            CompoundTag hub = new CompoundTag();
+            data.put(KEY, hub);
             boolean revealed = accessor.getPlayer() != null
                     && (FortressArmorItem.revealsNodes(accessor.getPlayer())
                             || TCResearchManager.has(accessor.getPlayer(), RESEARCH));
             if (!revealed) {
-                data.putString("Locked", RESEARCH);
+                hub.putString("Locked", RESEARCH);
                 return;
             }
-            data.putBoolean("Active", matrix.active());
-            data.putBoolean("Crafting", matrix.crafting());
-            data.putInt("Instability", matrix.instability());
+            hub.putBoolean("Active", matrix.active());
+            hub.putBoolean("Crafting", matrix.crafting());
+            hub.putInt("Instability", matrix.instability());
             // 原版 symmetry() 是"不平衡度"（负数=更稳定），显示侧取反，
             // 让稳定度以正数呈现：加装稳定物时数值上升，与原版祭坛的观感一致。
-            data.putInt("Symmetry", -matrix.symmetry());
-            matrix.remainingEssentia().save(data, "Remaining");
+            hub.putInt("Symmetry", -matrix.symmetry());
+            matrix.remainingEssentia().save(hub, "Remaining");
         }
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            CompoundTag data = accessor.getServerData();
+            if (!accessor.getServerData().contains(KEY)) {
+                return;
+            }
+            CompoundTag data = accessor.getServerData().getCompound(KEY);
             if (data.contains("Locked")) {
                 tooltip.add(Component.translatable("jade.thaumcraft.locked",
                                 Component.translatable("tc.research_name." + data.getString("Locked")))

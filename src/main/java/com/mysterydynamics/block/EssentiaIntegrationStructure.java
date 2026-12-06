@@ -45,7 +45,9 @@ public final class EssentiaIntegrationStructure {
      * 局部结构：
      * y=0 全工程构材；
      * y=1 左右两列为储罐，中间列为工程构材；
-     * y=2 左右两列为储罐，中间列不限制（成型时会被填满）。
+     * y=2 左右两列为储罐，中间列必须是空气。
+     *
+     * <p>以前中间列不检查，成型时直接覆盖、拆解时还原成空气，基岩、刷怪笼之类的方块放在那里就会被删掉。</p>
      */
     private static boolean matchesRotation(Level level, BlockPos origin, int rotation) {
         for (int y = 0; y < SIZE; y++) {
@@ -60,7 +62,7 @@ public final class EssentiaIntegrationStructure {
                     } else if (y == 1) {
                         if (x == 0 ? !engineering : !tank) return false;
                     } else {
-                        if (x != 0 && !tank) return false;
+                        if (x != 0 ? !tank : !state.isAir()) return false;
                     }
                 }
             }
@@ -126,8 +128,22 @@ public final class EssentiaIntegrationStructure {
         return true;
     }
 
-    /** 从任意已成型部件找到控制器位置。 */
+    /**
+     * 从任意已成型部件找到控制器位置。
+     *
+     * <p>先用部件自己记录的主控位置：两座站挨着放时，按范围搜索会找到隔壁那座的主控。</p>
+     */
     public static BlockPos findFormedController(Level level, BlockPos around) {
+        if (level.getBlockEntity(around) instanceof EssentiaIntegrationBlockEntity part) {
+            BlockPos owner = part.ownerPos();
+            if (owner != null && level.getBlockEntity(owner) instanceof EssentiaIntegrationBlockEntity station
+                    && station.isFormed()) {
+                return owner.immutable();
+            }
+            if (owner != null) {
+                return null;
+            }
+        }
         for (int dy = -2; dy <= 2; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
@@ -147,9 +163,8 @@ public final class EssentiaIntegrationStructure {
         if (event.getLevel().isClientSide()) return;
         if (!(event.getLevel() instanceof Level level)) return;
         BlockState state = event.getState();
-        if (!(state.is(ModBlocks.ESSENTIA_INTEGRATION_STATION.get())
-                || state.is(ModBlocks.ENGINEERING_CONSTRUCT.get())
-                || state.is(ModBlocks.REINFORCED_ESSENTIA_TANK.get()))) {
+        // 只管成型后的站方块；旁边散放的工程构材、储罐照常破坏，不能拿来拆隔壁的站
+        if (!state.is(ModBlocks.ESSENTIA_INTEGRATION_STATION.get())) {
             return;
         }
         BlockPos controller = findFormedController(level, event.getPos());
@@ -184,7 +199,12 @@ public final class EssentiaIntegrationStructure {
                     } else {
                         restored = Blocks.AIR.defaultBlockState();
                     }
-                    level.setBlock(local(origin, x, y, z, rotation), restored, Block.UPDATE_ALL);
+                    BlockPos pos = local(origin, x, y, z, rotation);
+                    // 只还原仍是站方块的格子：已被换掉的位置（例如被装置带走后）不覆盖别的方块
+                    if (!level.getBlockState(pos).is(ModBlocks.ESSENTIA_INTEGRATION_STATION.get())) {
+                        continue;
+                    }
+                    level.setBlock(pos, restored, Block.UPDATE_ALL);
                 }
             }
         }

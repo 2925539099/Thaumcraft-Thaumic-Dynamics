@@ -35,8 +35,6 @@ import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
  */
 public class MechanicalPillarBlockEntity extends BlockEntity implements IEssentiaTransport, IAspectSource {
 
-    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
-
     /** 炼金塔使用的抽吸强度。 */
     private static final int SUCTION = 128;
     private static final int[][] DIAGONALS = {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
@@ -73,9 +71,36 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
         return matrix.remainingEssentia();
     }
 
-    /** 该源质还缺多少（用于按缺口接收）。 */
+    /**
+     * 该源质还要再收多少：矩阵剩余需求减去祭坛里所有桩已经存着的量。
+     *
+     * <p>以前每根桩只和自己的存量比，四根桩会各自把整份需求抽满（最多 4 倍），多出的部分最后被清掉。</p>
+     */
     private int remainingNeed(Aspect aspect) {
-        return aspect == null ? 0 : demand().amount(aspect);
+        if (aspect == null) {
+            return 0;
+        }
+        InfusionMatrixBlockEntity matrix = matrix();
+        if (matrix == null || !matrix.crafting()) {
+            return 0;
+        }
+        return Math.max(0, matrix.remainingEssentia().amount(aspect) - heldInAltar(matrix, aspect));
+    }
+
+    /** 祭坛四角所有机械注魔桩里该源质的存量合计。 */
+    private int heldInAltar(InfusionMatrixBlockEntity matrix, Aspect aspect) {
+        Level level = getLevel();
+        if (level == null) {
+            return contents.amount(aspect);
+        }
+        BlockPos matrixPos = matrix.getBlockPos();
+        int held = 0;
+        for (int[] d : DIAGONALS) {
+            if (level.getBlockEntity(matrixPos.offset(d[0], -2, d[1])) instanceof MechanicalPillarBlockEntity pillar) {
+                held += pillar.contents.amount(aspect);
+            }
+        }
+        return held;
     }
 
     /**
@@ -87,14 +112,35 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
      */
     @Nullable
     private Aspect wantedAspect() {
-        AspectList need = demand();
-        for (Aspect aspect : need.aspects()) {
-            int wanted = need.amount(aspect);
-            if (wanted > 0 && contents.amount(aspect) < wanted) {
-                return aspect;
+        Level level = getLevel();
+        long now = level == null ? Long.MIN_VALUE : level.getGameTime();
+        if (now == wantedTick && now != Long.MIN_VALUE) {
+            return wantedCache;
+        }
+        Aspect found = null;
+        InfusionMatrixBlockEntity matrix = matrix();
+        if (matrix != null && matrix.crafting()) {
+            AspectList need = matrix.remainingEssentia();
+            for (Aspect aspect : need.aspects()) {
+                int wanted = need.amount(aspect);
+                if (wanted > 0 && heldInAltar(matrix, aspect) < wanted) {
+                    found = aspect;
+                    break;
+                }
             }
         }
-        return null;
+        // 管道每刻都会问抽吸类型和强度，同一刻内只算一次
+        wantedTick = now;
+        wantedCache = found;
+        return found;
+    }
+
+    private long wantedTick = Long.MIN_VALUE;
+    @Nullable
+    private Aspect wantedCache;
+
+    private void invalidateWanted() {
+        wantedTick = Long.MIN_VALUE;
     }
 
     /* ---------------- IAspectSource / IAspectContainer ---------------- */
@@ -123,6 +169,7 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
         }
         int accepted = Math.min(need, toAdd);
         contents.add(aspect, accepted);
+        invalidateWanted();
         setChanged();
         return toAdd - accepted;
     }
@@ -133,6 +180,7 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
             return false;
         }
         contents.reduce(aspect, amount);
+        invalidateWanted();
         setChanged();
         return true;
     }
@@ -292,16 +340,9 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
                 pulled++;
             }
             pillar.pulledInWindow += pulled;
-        } else {
-            // 与炼金塔一致：没有在注魔就不留存货，避免跨注魔积压
-            pillar.contents = new AspectList();
         }
-        if (gameTime % 100L == 0L) {
-            LOGGER.info("[机械注魔桩] {} 需求源质={} 预算={} 存量={} 本轮拉到={} 每秒吞吐={} 矩阵={}",
-                    pos, need.aspects().size(), pillar.pullBudget(),
-                    pillar.contents.totalAmount(), pulled, pillar.lastRatePerSecond,
-                    pillar.matrix() != null);
-        }
+        // 注魔结束或中断时不再清空存货：那些源质是玩家管道送来的，留给下一次注魔用
+        // （缺口按祭坛里所有桩的存量扣减，不会越积越多）。
     }
 
     /**
@@ -341,10 +382,8 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
         if (aspect == null) {
             return false;
         }
-        for (Direction direction : Direction.values()) {
-            if (direction == Direction.UP) {
-                continue;
-            }
+        // 机制要求只从底面进（与 canInputFrom 一致），不再从侧面的罐子和管道里抽
+        for (Direction direction : new Direction[]{Direction.DOWN}) {
             BlockPos targetPos = pos.relative(direction);
             Direction sourceFace = direction.getOpposite();
             IEssentiaTransport source = EssentiaCapabilities.find(level, targetPos, sourceFace);

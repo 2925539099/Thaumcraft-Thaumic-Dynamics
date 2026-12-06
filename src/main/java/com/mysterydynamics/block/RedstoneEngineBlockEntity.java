@@ -172,6 +172,15 @@ public class RedstoneEngineBlockEntity extends GeneratingKineticBlockEntity {
             if (!(neighbour instanceof KineticBlockEntity kinetic)) {
                 continue;
             }
+            // 只看真正和本机传动轴接上的邻居：背面或另一根轴上的动力方块不在同一网络，
+            // 跟着它定方向会和正面的网络冲突，Create 会把本机打成掉落物。
+            BlockState own = getBlockState();
+            BlockState other = neighbour.getBlockState();
+            if (!((IRotate) own.getBlock()).hasShaftTowards(level, worldPosition, own, dir)
+                    || !(other.getBlock() instanceof IRotate otherRotate)
+                    || !otherRotate.hasShaftTowards(level, neighbour.getBlockPos(), other, dir.getOpposite())) {
+                continue;
+            }
             float speed = kinetic.getTheoreticalSpeed();
             if (speed < 0) {
                 reversed = true;

@@ -28,6 +28,7 @@ public class MechanistSkinLayer extends RenderLayer<Villager, VillagerModel<Vill
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
         if (villager.isBaby()
+                || villager.isInvisible()
                 || villager.getVillagerData().getProfession() != ModVillagers.MECHANIST.get()
                 || villager.getVillagerData().getLevel() >= 5) {
             return;

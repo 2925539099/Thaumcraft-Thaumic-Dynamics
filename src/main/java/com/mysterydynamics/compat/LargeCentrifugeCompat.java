@@ -27,7 +27,8 @@ public final class LargeCentrifugeCompat {
     public static void register() {
         WandTriggerRegistry.registerWandBlockTrigger(new LargeCentrifugeTrigger(), 0,
                 LargeCentrifugeCompat::isStructureBlock, "large_centrifuge");
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true,
+        // receiveCanceled = false：领地/保护模组取消交互后不再成型（与炼狱锅炉一致）
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false,
                 LargeCentrifugeCompat::onRightClickBlock);
     }
 

@@ -10,6 +10,8 @@
     "mystery_dynamics:large_centrifuge_input",
     "mystery_dynamics:large_centrifuge_input_port",
     "mystery_dynamics:large_centrifuge_output_port",
-    "mystery_dynamics:arcane_turbine"
+    "mystery_dynamics:arcane_turbine",
+    "mystery_dynamics:infusion_pillar",
+    "mystery_dynamics:essentia_integration_station"
   ]
 }
