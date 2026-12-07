@@ -1,7 +1,6 @@
 package com.mysterydynamics.compat;
 import com.mysterydynamics.ModBlockEntities;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.AllBlocks;
 
 import net.minecraft.world.InteractionResult;
@@ -13,7 +12,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import thaumcraft.api.aspects.EssentiaCapabilities;
-import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.api.wands.WandTriggerRegistry;
 import thaumcraft.common.items.TCFunctionalItems;
 import thaumcraft.common.registry.TCBlocks;

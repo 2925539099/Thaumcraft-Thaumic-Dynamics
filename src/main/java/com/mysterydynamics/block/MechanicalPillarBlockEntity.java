@@ -310,7 +310,6 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
 
     private int pulledInWindow;
     private int lastRatePerSecond;
-    private long windowStart = Long.MIN_VALUE;
 
     /** 最近 1 秒实际拉进来的源质总量，供矩阵按管输速度调整注魔节奏。 */
     public int recentPullPerSecond() {

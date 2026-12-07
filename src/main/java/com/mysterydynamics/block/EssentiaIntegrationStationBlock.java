@@ -2,7 +2,6 @@ package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 
 import com.mojang.serialization.MapCodec;
-import com.mysterydynamics.MysteryDynamics;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

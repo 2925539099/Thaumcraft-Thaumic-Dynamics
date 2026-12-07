@@ -2,7 +2,6 @@ package com.mysterydynamics.compat;
 import com.mysterydynamics.ModBlockEntities;
 import com.mysterydynamics.ModBlocks;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.InfernalBoilerBlockEntity;
 
 import net.minecraft.core.Direction;
@@ -18,7 +17,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.EventPriority;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.EssentiaCapabilities;
-import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.api.wands.WandTriggerRegistry;
 import thaumcraft.common.blocks.BellowsBlock;
 import thaumcraft.common.items.TCFunctionalItems;

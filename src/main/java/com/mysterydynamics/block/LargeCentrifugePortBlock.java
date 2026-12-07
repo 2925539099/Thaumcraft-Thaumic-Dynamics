@@ -1,7 +1,6 @@
 package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.LargeCentrifugeStructure;
 
 import net.minecraft.core.BlockPos;
@@ -23,9 +22,6 @@ public class LargeCentrifugePortBlock extends Block implements EntityBlock {
         this.input = input;
     }
 
-    public boolean isInput() {
-        return input;
-    }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

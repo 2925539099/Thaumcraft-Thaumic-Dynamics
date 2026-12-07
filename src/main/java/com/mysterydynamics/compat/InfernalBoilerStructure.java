@@ -1,7 +1,6 @@
 package com.mysterydynamics.compat;
 import com.mysterydynamics.ModBlocks;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.InfernalBoilerBlock;
 import com.mysterydynamics.block.InfernalBoilerBlockEntity;
 import com.mysterydynamics.block.InfernalBoilerCasingBlockEntity;

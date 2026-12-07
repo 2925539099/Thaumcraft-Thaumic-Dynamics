@@ -1,7 +1,6 @@
 package com.mysterydynamics.client;
 import com.mysterydynamics.ModBlocks;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.GolemPowerBlock;
 import com.mysterydynamics.block.RedstoneEngineBlockEntity;
 

@@ -3,7 +3,6 @@ import com.mysterydynamics.ModBlocks;
 import com.mysterydynamics.ModItems;
 
 import com.mojang.logging.LogUtils;
-import com.mysterydynamics.MysteryDynamics;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;

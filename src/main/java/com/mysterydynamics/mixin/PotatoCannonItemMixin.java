@@ -1,7 +1,6 @@
 package com.mysterydynamics.mixin;
 import com.mysterydynamics.ModItems;
 
-import com.mysterydynamics.MysteryDynamics;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

@@ -2,10 +2,8 @@ package com.mysterydynamics.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mysterydynamics.block.LargeCentrifugeControllerBlockEntity;
-import com.mysterydynamics.compat.LargeCentrifugeStructure;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

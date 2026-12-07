@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import thaumcraft.api.aspects.Aspect;
-import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
 import thaumcraft.common.essentia.EssentiaHandler;
 import thaumcraft.common.network.LegacyNetworkEffects;

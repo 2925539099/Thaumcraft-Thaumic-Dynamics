@@ -1,7 +1,6 @@
 package com.mysterydynamics.compat;
 import com.mysterydynamics.ModBlocks;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.LargeCentrifugeControllerBlock;
 import com.mysterydynamics.block.LargeCentrifugeControllerBlockEntity;
 import com.simibubi.create.AllBlocks;

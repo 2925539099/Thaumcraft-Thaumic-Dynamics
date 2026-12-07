@@ -47,9 +47,6 @@ public class RedstoneEngineBlockEntity extends GeneratingKineticBlockEntity {
         super(type, pos, state);
     }
 
-    public int getSignal() {
-        return signal;
-    }
 
     public boolean isReversed() {
         return reversed;

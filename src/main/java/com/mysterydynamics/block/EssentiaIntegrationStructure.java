@@ -1,7 +1,6 @@
 package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlocks;
 
-import com.mysterydynamics.MysteryDynamics;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

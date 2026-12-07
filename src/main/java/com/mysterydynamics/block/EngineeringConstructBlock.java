@@ -1,7 +1,6 @@
 package com.mysterydynamics.block;
 
 import com.mojang.serialization.MapCodec;
-import com.mysterydynamics.MysteryDynamics;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

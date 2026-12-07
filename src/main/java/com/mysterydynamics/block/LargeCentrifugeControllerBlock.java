@@ -1,7 +1,6 @@
 package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.LargeCentrifugeStructure;
 
 import net.minecraft.core.BlockPos;

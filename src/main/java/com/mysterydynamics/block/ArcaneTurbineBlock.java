@@ -1,7 +1,6 @@
 package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlock;

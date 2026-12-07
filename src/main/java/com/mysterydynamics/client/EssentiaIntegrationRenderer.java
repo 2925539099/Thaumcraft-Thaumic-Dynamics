@@ -12,7 +12,6 @@ import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.EssentiaIntegrationBlockEntity;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;

@@ -1,7 +1,6 @@
 package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.compat.InfernalBoilerStructure;
 import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;

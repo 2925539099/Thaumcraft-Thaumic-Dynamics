@@ -14,7 +14,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -359,9 +358,6 @@ public class LargeCentrifugeControllerBlockEntity extends BlockEntity implements
         return taken;
     }
 
-    public boolean isProcessing() {
-        return processingActive;
-    }
 
     public int storedInput() {
         return input.totalAmount();

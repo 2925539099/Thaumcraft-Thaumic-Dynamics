@@ -1,7 +1,6 @@
 package com.mysterydynamics.item;
 import com.mysterydynamics.ModItems;
 
-import com.mysterydynamics.MysteryDynamics;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;

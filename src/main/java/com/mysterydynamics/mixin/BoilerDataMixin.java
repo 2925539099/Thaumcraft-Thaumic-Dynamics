@@ -1,7 +1,6 @@
 package com.mysterydynamics.mixin;
 import com.mysterydynamics.ModBlocks;
 
-import com.mysterydynamics.MysteryDynamics;
 import com.mysterydynamics.block.ArcaneTurbineBlock;
 
 import com.simibubi.create.content.fluids.tank.BoilerData;

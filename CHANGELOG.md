@@ -1,5 +1,23 @@
 # 更新日志
 
+## [0.9.7.2] - 2026-12-07
+
+代码清理版本，无玩法改动。
+
+### 清理
+
+- 移除 286 个未使用的 import（`ModBlocks` / `ModItems` / `MysteryDynamics` 等 38 个文件的历史遗留）。
+- 删除失效成员：`MechanicalPillarBlockEntity.windowStart`、`ModBlocks.stationProperties()`、
+  `LargeCentrifugePortBlock.isInput()`、`RedstoneEngineBlockEntity.getSignal()`、
+  `LargeCentrifugeControllerBlockEntity.isProcessing()`。
+- 删除重复的锅炉成型模型 `models/block/infernal_boiler_formed*.json`（真正使用的是
+  `infernal_boiler/formed.json`，由渲染器直读），启动日志不再报模型加载失败。
+- 删除无引用贴图：`large_centrifuge_atlas.png`、`redstone_engine_axis_top.png`、
+  `infernal_boiler/formed/pasted5.png`。
+
+jar 体积减少约 21 KB。
+
+
 ## [0.9.7.1] - 2026-12-07
 
 维护版本：合并社区代码审计修复（PR #2），并修正锅炉/涡轮机数值、方块信息显示与注魔配方兼容性。
