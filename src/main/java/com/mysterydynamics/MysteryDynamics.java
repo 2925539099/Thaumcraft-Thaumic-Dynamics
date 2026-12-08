@@ -104,6 +104,7 @@ public class MysteryDynamics {
                         output.accept(REUSABLE_SELF_HEATING_FOOD_JAR.get());
                         output.accept(MATRIX_HUB_ITEM.get());
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());
+                        output.accept(PENCIL.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
                         output.accept(ALCHEMY_WORKSHOP_ITEM.get());

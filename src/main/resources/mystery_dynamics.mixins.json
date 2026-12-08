@@ -13,12 +13,17 @@
     "InfusionAltarStructureMixin",
     "InfusionMatrixAltarMixin",
     "MatrixHubInfusionMixin",
-    "MatrixHubEssentiaMixin"
+    "MatrixHubEssentiaMixin",
+    "ResearchTableInkMixin",
+    "ResearchTableToolSlotMixin",
+    "ItemPropertiesValidationMixin",
+    "ItemStackValidationMixin"
   ],
   "client": [
     "ThaumonomiconPagePlanMixin",
     "VillagerProfessionLayerMixin",
-    "InfusionMatrixRendererMixin"
+    "InfusionMatrixRendererMixin",
+    "ResearchTableScribingToolsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

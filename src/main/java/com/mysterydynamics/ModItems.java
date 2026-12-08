@@ -4,6 +4,7 @@ import com.mysterydynamics.item.MatrixHubItem;
 import com.mysterydynamics.item.HighPressureLauncherItem;
 import com.mysterydynamics.item.NeriidsProtectionItem;
 import com.mysterydynamics.item.RevealingEngineerGogglesItem;
+import com.mysterydynamics.item.PencilItem;
 import com.mysterydynamics.item.ReusableSelfHeatingFoodJarItem;
 import com.mysterydynamics.item.TravelerBootsItem;
 import net.minecraft.core.registries.Registries;
@@ -152,6 +153,11 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             ITEMS.register("high_pressure_launcher",
                     () -> new HighPressureLauncherItem(
                             new Item.Properties().stacksTo(1).durability(400).rarity(Rarity.UNCOMMON)));
+
+    // ---- 铅笔：32 耐久 + 可堆叠 16，替代笔与墨插进研究台笔槽 ----
+    public static final DeferredItem<PencilItem> PENCIL =
+            ITEMS.register("pencil",
+                    PencilItem::create);
 
     /** 注册到 Mod 事件总线。 */
     public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
