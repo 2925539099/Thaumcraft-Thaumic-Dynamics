@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -228,6 +229,16 @@ public final class ThaumcraftRecipes {
                 stack("thaumcraft", "thaumium_ingot"),
                 stack("thaumcraft", "thaumium_ingot"),
                 stack("thaumcraft", "thaumium_ingot"));
+
+        // 铅笔：空/原木/木炭 · 原木/木炭/原木 · 木炭/原木/空 → 4 支
+        // 奥术工作台，消耗 1 点地魔力
+        arcane(
+                "PENCIL",
+                new ItemStack(ModItems.PENCIL.get(), 4),
+                new AspectList().add(Aspect.EARTH, 1),
+                " XC", "XCX", "CX ",
+                'X', ItemTags.LOGS,
+                'C', new ItemStack(Items.CHARCOAL));
 
         // 动力系统改良：奥法涡轮机
         // 神秘锭 / 鼓风机 / 神秘锭

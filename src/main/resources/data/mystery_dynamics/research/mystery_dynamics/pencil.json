@@ -1,0 +1,36 @@
+{
+  "key": "PENCIL",
+  "order": 30,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 2,
+  "row": -1,
+  "complexity": 1,
+  "warp": 0,
+  "parents": [],
+  "parents_hidden": [],
+  "siblings": [],
+  "flags": [
+    "secondary"
+  ],
+  "text_pages": [
+    "mystery_dynamics.research.pencil.text"
+  ],
+  "item": "mystery_dynamics:pencil",
+  "aspects": [
+    {
+      "aspect": "fabrico",
+      "amount": 1
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.pencil.text",
+      "source": "mystery_dynamics.research.pencil.text"
+    },
+    {
+      "type": "ARCANE",
+      "source": "PENCIL"
+    }
+  ]
+}

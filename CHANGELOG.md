@@ -1,5 +1,31 @@
 # 更新日志
 
+## [0.9.8.0] - 2026-12-09
+
+机械动力联动的揭示护目镜彩蛋。
+
+### 新增
+
+- 护目镜彩蛋：手持揭示之护目镜（本体）或揭示之工程师护目镜（本模组）右击**动力臂**或**货物蛙港**，
+  方块上会挂上对应配色的护目镜，并存进方块 NBT，重进存档保留。
+- 外观走物品标签 `#mystery_dynamics:reveal_goggles` + 约定模型路径
+  `block/reveal_goggles/{arm,frogport}_<物品id路径>`，新增一种护目镜只需加标签、两张贴图、两个模型，不用改代码。
+- 同时兼容机械动力的两条渲染路径：Flywheel 关闭走 `ArmRenderer` / `FrogportRenderer`，
+  Flywheel 开启走 `ArmVisual` / `FrogportVisual`，两条路径都在运行时切换护目镜种类。
+
+### 修正
+
+- 护目镜模型改为在客户端初始化阶段预建（Flywheel 的 `PartialModel` 必须早于 `RegisterAdditional` 创建），
+  修掉了模型未烘焙导致的粉黑格。
+- 修正护目镜模型贴图键：动力臂只替换护目镜键与 particle，蛙港保留主体贴图键 `create:block/port`。
+- 补上动力臂普通爪子分支的替换（挂载时不再改写 Create 自己的 goggles 标志）。
+
+### 说明
+
+- 全部 Create 侧注入点带 `require = 0`：Create 升级改签名后彩蛋静默失效，不会崩游戏。
+- 新增诊断日志：`[goggles] preloaded N models` / `[goggles] attached <后缀> at <坐标>` / `[goggles] model missing: <名字>`。
+
+
 ## [0.9.7.3] - 2026-12-08
 
 铅笔与方块信息修正。

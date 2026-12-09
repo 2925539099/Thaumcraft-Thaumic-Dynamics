@@ -17,13 +17,20 @@
     "ResearchTableInkMixin",
     "ResearchTableToolSlotMixin",
     "ItemPropertiesValidationMixin",
-    "ItemStackValidationMixin"
+    "ItemStackValidationMixin",
+    "CreateArmBlockMixin",
+    "CreateArmBlockEntityMixin",
+    "CreateFrogportBlockEntityMixin"
   ],
   "client": [
     "ThaumonomiconPagePlanMixin",
     "VillagerProfessionLayerMixin",
     "InfusionMatrixRendererMixin",
-    "ResearchTableScribingToolsMixin"
+    "ResearchTableScribingToolsMixin",
+    "CreateArmRendererMixin",
+    "CreateFrogportRendererMixin",
+    "CreateArmVisualMixin",
+    "CreateFrogportVisualMixin"
   ],
   "injectors": {
     "defaultRequire": 1

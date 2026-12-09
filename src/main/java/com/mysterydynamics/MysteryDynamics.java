@@ -126,6 +126,11 @@ public class MysteryDynamics {
         ModVillagers.register(modEventBus);
         modEventBus.addListener(MysteryDynamics::commonSetup);
         modEventBus.addListener(MysteryDynamics::registerCapabilities);
+        // 护目镜彩蛋的模型要在资源重载前创建，Flywheel 才会把它们登记成可烘焙的 standalone 模型。
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event ->
+                    event.enqueueWork(() -> com.mysterydynamics.compat.create.RevealGogglesClient.preload()));
+        }
     }
 
 
