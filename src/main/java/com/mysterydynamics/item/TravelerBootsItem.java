@@ -12,13 +12,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import thaumcraft.api.IRepairable;
-import thaumcraft.common.items.TCItemBehaviors;
+import thaumcraft.common.items.TravellerBootsItem;
 
 /**
  * 旅行者战靴：神秘要塞甲胄套装第四件，同时继承旅行者之靴的移动机制。
  * 继承 TC 的 TravellerBootsItem，使原版旅行者靴的 tick、跳跃、水中移动等逻辑直接生效。
  */
-public class TravelerBootsItem extends TCItemBehaviors.TravellerBootsItem implements IRepairable {
+public class TravelerBootsItem extends TravellerBootsItem implements IRepairable {
 
     private static final ResourceLocation ARMOR_MODIFIER =
             ResourceLocation.fromNamespaceAndPath("mystery_dynamics", "traveler_boots_armor");

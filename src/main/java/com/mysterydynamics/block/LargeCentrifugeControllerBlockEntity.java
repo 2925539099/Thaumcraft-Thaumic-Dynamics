@@ -498,6 +498,8 @@ public class LargeCentrifugeControllerBlockEntity extends BlockEntity implements
         output = tag.contains("Output") ? AspectList.load(tag.getCompound("Output")) : new AspectList();
         processingActive = tag.getBoolean("ProcessingActive");
         progress = tag.getFloat("Progress");
-        decision = tag.getString("Decision").isEmpty() ? null : Aspect.get(tag.getString("Decision"));
+        // 已退役的可选源质按本体的迁移规则换算，不再读成 null 把这一批产物吞掉
+        decision = tag.getString("Decision").isEmpty() ? null
+                : thaumcraft.api.aspects.AspectMigration.resolveStored(tag.getString("Decision"));
     }
 }

@@ -23,7 +23,6 @@
     "CreateFrogportBlockEntityMixin"
   ],
   "client": [
-    "ThaumonomiconPagePlanMixin",
     "VillagerProfessionLayerMixin",
     "InfusionMatrixRendererMixin",
     "ResearchTableScribingToolsMixin",

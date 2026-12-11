@@ -11,9 +11,9 @@ import net.minecraft.world.level.Level;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.wands.IWandTriggerManager;
-import thaumcraft.common.items.TCFunctionalItems;
 import thaumcraft.common.registry.TCBlocks;
 import thaumcraft.common.research.TCResearchManager;
+import thaumcraft.common.items.WandCastingItem;
 
 /** 法杖右击结构任意方块时尝试成型。 */
 public final class InfernalBoilerTrigger implements IWandTriggerManager {
@@ -35,7 +35,7 @@ public final class InfernalBoilerTrigger implements IWandTriggerManager {
         if (level.isClientSide || player == null) {
             return Outcome.NOT_APPLICABLE;
         }
-        if (!(stack.getItem() instanceof TCFunctionalItems.WandCastingItem wand)) {
+        if (!(stack.getItem() instanceof WandCastingItem wand)) {
             return Outcome.NOT_APPLICABLE;
         }
         BlockPos glass = InfernalBoilerStructure.findGlass(level, pos);

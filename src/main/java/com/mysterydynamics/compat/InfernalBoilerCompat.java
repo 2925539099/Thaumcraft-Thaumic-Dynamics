@@ -19,9 +19,9 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.EssentiaCapabilities;
 import thaumcraft.api.wands.WandTriggerRegistry;
 import thaumcraft.common.blocks.BellowsBlock;
-import thaumcraft.common.items.TCFunctionalItems;
 import thaumcraft.common.registry.TCBlocks;
 import thaumcraft.common.vis.TCVisHelper;
+import thaumcraft.common.items.WandCastingItem;
 
 /** 只在安装神秘时代时加载的兼容层。 */
 public final class InfernalBoilerCompat {
@@ -61,7 +61,7 @@ public final class InfernalBoilerCompat {
             return;
         }
         ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof TCFunctionalItems.WandCastingItem)) {
+        if (!(stack.getItem() instanceof WandCastingItem)) {
             return;
         }
         if (!isStructureBlock(event.getLevel().getBlockState(event.getPos()))) {
