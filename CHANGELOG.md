@@ -1,5 +1,28 @@
 # 更新日志
 
+## [0.9.8.1] - 2026-12-09
+
+适配神秘时代本体 0.6.x（合并 PR #3）。
+
+### 修正
+
+- 配方注册改用 `ThaumcraftApi.addCraftingRecipe(...)`：本体 0.6.0 起 `getCraftingRecipes()` 变成只读视图，
+  直接往里 `add` 会抛 `UnsupportedOperationException`，之前会导致配方注册崩溃。
+- 适配本体 0.6.0 的类拆分：`TCFunctionalItems.WandCastingItem` → `thaumcraft.common.items.WandCastingItem`，
+  `TCFunctionalItems.VisDiscountProvider` / `RunicChargeProvider` → 同名顶层类，
+  `TCItemBehaviors.TravellerBootsItem` → `thaumcraft.common.items.TravellerBootsItem`。
+- 移除 `ThaumonomiconPagePlanMixin`：本体 0.6.x 已删除 `ThaumonomiconPagePlan`，页面布局改由研究 JSON 的
+  `pages` 决定；该 mixin 在 0.6.x 上会因目标类缺失而崩溃。
+- 大型奥法离心机读档时用 `AspectMigration.resolveStored(...)` 换算已退役的源质，
+  避免旧存档里的产物批次被读成 `null` 丢掉。
+- 炼狱熔炉联动研究改为 `derived_from` + `hidden` + 空 aspects，跟随本体 0.6.x 的研究schema。
+
+### 前置要求
+
+- 神秘时代本体版本要求提升为 `[0.6.0,)`（原为 `[0.2.2.95,)`）。
+- 编译基线：神秘时代 0.6.1 · 机械动力 6.0.10 · Flywheel 1.0.6。
+
+
 ## [0.9.8.0] - 2026-12-09
 
 机械动力联动的揭示护目镜彩蛋。
