@@ -12,7 +12,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchApi;
 import thaumcraft.api.wands.IWandTriggerManager;
-import thaumcraft.common.items.TCFunctionalItems;
+import thaumcraft.common.items.WandCastingItem;
 
 /** 法杖右击大型离心机结构，消耗结构页显示的 Vis 并成型。 */
 public final class LargeCentrifugeTrigger implements IWandTriggerManager {
@@ -45,7 +45,7 @@ public final class LargeCentrifugeTrigger implements IWandTriggerManager {
 
     public static Outcome attempt(Level level, ItemStack stack, Player player, BlockPos pos) {
         if (level.isClientSide || player == null
-                || !(stack.getItem() instanceof TCFunctionalItems.WandCastingItem wand)) {
+                || !(stack.getItem() instanceof WandCastingItem wand)) {
             return Outcome.NOT_APPLICABLE;
         }
         // 与原版多方块一致：未完成研究时静默失败。

@@ -13,8 +13,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import thaumcraft.api.aspects.EssentiaCapabilities;
 import thaumcraft.api.wands.WandTriggerRegistry;
-import thaumcraft.common.items.TCFunctionalItems;
 import thaumcraft.common.registry.TCBlocks;
+import thaumcraft.common.items.WandCastingItem;
 
 /** 大型奥法离心机的法杖触发兼容层。 */
 public final class LargeCentrifugeCompat {
@@ -48,7 +48,7 @@ public final class LargeCentrifugeCompat {
             return;
         }
         ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof TCFunctionalItems.WandCastingItem)) {
+        if (!(stack.getItem() instanceof WandCastingItem)) {
             return;
         }
         if (!isStructureBlock(event.getLevel().getBlockState(event.getPos()))) {

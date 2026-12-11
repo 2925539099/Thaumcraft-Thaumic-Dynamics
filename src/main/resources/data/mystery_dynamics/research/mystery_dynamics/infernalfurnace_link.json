@@ -5,14 +5,15 @@
   "col": 1,
   "row": 4,
   "complexity": 2,
-  "warp": 2,
-  "parents": [
-    "INFERNALFURNACE"
-  ],
+  "warp": 0,
+  "parents": [],
   "parents_hidden": [],
   "siblings": [],
+  "derived_from": [
+    "INFERNALFURNACE"
+  ],
   "flags": [
-    "secondary",
+    "hidden",
     "round"
   ],
   "text_pages": [
@@ -20,24 +21,7 @@
     "tc.research_page.INFERNALFURNACE.2"
   ],
   "icon": "thaumcraft:textures/misc/r_infernalfurnace.png",
-  "aspects": [
-    {
-      "aspect": "ignis",
-      "amount": 6
-    },
-    {
-      "aspect": "metallum",
-      "amount": 3
-    },
-    {
-      "aspect": "fabrico",
-      "amount": 3
-    },
-    {
-      "aspect": "auram",
-      "amount": 3
-    }
-  ],
+  "aspects": [],
   "pages": [
     {
       "type": "TEXT",

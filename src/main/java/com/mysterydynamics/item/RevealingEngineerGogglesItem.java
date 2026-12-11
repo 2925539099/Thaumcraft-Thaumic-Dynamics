@@ -14,16 +14,17 @@ import net.minecraft.world.item.TooltipFlag;
 import thaumcraft.api.IGoggles;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.nodes.IRevealer;
-import thaumcraft.common.items.TCFunctionalItems;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
+import thaumcraft.common.items.RunicChargeProvider;
+import thaumcraft.common.items.VisDiscountProvider;
 
 /** 揭示之护目镜 + 工程师护目镜。保留护甲栏与 Curio 头部两种佩戴方式。 */
 public class RevealingEngineerGogglesItem extends ArmorItem
-        implements TCFunctionalItems.VisDiscountProvider,
-        TCFunctionalItems.RunicChargeProvider,
+        implements VisDiscountProvider,
+        RunicChargeProvider,
         IGoggles,
         IRevealer,
         ICurioItem {

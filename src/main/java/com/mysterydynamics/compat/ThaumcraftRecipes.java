@@ -365,7 +365,7 @@ public final class ThaumcraftRecipes {
         ItemStack airShard = stack("thaumcraft", "air_shard");
         TagKey<Item> rawFish = TagKey.create(Registries.ITEM,
                 ResourceLocation.fromNamespaceAndPath("c", "raw_fish"));
-        ThaumcraftApi.getCraftingRecipes().add(new TaggedInfusionRecipe(
+        ThaumcraftApi.addCraftingRecipe(new TaggedInfusionRecipe(
                 "TRAVELER_BOOTS",
                 new ItemStack(ModItems.TRAVELER_BOOTS.get()),
                 5,
@@ -471,8 +471,8 @@ public final class ThaumcraftRecipes {
         if (hasMissing(research, output, paddedRecipe)) {
             return;
         }
-        ThaumcraftApi.getCraftingRecipes()
-                .add(new CenteredArcaneRecipe(research, output, aspects, innerWidth, innerHeight, paddedRecipe));
+        // 本体 0.6.0 起 getCraftingRecipes() 是只读视图，往里 add 会抛 UnsupportedOperationException
+        ThaumcraftApi.addCraftingRecipe(new CenteredArcaneRecipe(research, output, aspects, innerWidth, innerHeight, paddedRecipe));
     }
 
     /** 奥术工作台配方；材料或产物缺失时跳过注册。 */
