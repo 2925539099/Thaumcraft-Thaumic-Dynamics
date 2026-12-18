@@ -14,6 +14,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import thaumcraft.api.crafting.InfusionMatrixBehavior;
 import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
 import thaumcraft.common.registry.TCBlockEntityTypes;
 
@@ -21,15 +22,22 @@ import thaumcraft.common.registry.TCBlockEntityTypes;
  * 矩阵枢纽 / 符文矩阵2（反转）。
  *
  * <p>方块实体直接复用神秘时代的 {@link InfusionMatrixBlockEntity}，因此注魔、祭坛结构、
- * 要素/基座扫描、稳定器计算和成型动画都与原版符文矩阵一致。渲染由自定义 BER 负责，
+ * 要素/基座扫描、稳定器计算和成型动画都与原版符文矩阵一致，差别都在
+ * {@link MatrixHubBehavior}。渲染由自定义 BER 负责，
  * 以使用矩阵枢纽自己的贴图和反向旋转。</p>
  */
-public class MatrixHubBlock extends Block implements EntityBlock {
+public class MatrixHubBlock extends Block implements EntityBlock, InfusionMatrixBehavior.Provider {
 
     private static final VoxelShape SHAPE = Block.box(3.0, 3.0, 3.0, 13.0, 13.0, 13.0);
 
     public MatrixHubBlock(Properties properties) {
         super(properties);
+    }
+
+    /** 枢纽在祭坛、稳定度、风险、供料和节奏上的差别。 */
+    @Override
+    public InfusionMatrixBehavior createInfusionBehavior(BlockEntity matrix) {
+        return new MatrixHubBehavior(matrix);
     }
 
     @Override

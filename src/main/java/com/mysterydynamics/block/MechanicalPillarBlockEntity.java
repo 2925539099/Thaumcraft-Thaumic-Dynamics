@@ -187,13 +187,12 @@ public class MechanicalPillarBlockEntity extends BlockEntity implements IEssenti
 
     @Override
     public boolean takeFromContainer(AspectList aspects) {
-        if (aspects == null) {
+        // 先确认全都够，不能扣了一半才发现不够
+        if (!doesContainerContain(aspects)) {
             return false;
         }
         for (Aspect candidate : aspects.aspects()) {
-            if (!takeFromContainer(candidate, aspects.amount(candidate))) {
-                return false;
-            }
+            takeFromContainer(candidate, aspects.amount(candidate));
         }
         return true;
     }

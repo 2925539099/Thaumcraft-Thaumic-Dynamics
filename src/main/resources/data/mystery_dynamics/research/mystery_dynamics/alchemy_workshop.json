@@ -33,14 +33,18 @@
     },
     {
       "aspect": "fabrico",
+      "amount": 12
+    },
+    {
+      "aspect": "ignis",
       "amount": 6
     },
     {
-      "aspect": "ardor",
+      "aspect": "potentia",
       "amount": 6
     },
     {
-      "aspect": "vas",
+      "aspect": "vacuos",
       "amount": 6
     }
   ],

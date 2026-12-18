@@ -13,6 +13,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 public final class EssentiaIntegrationStructure {
 
     public static final int SIZE = 3;
+    /** 正在拆解的世界：还原每一格都会触发站方块的 onRemove，不能再拆一遍。只在拆解期间有内容。 */
+    private static final java.util.Set<Level> DISMANTLING =
+            java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     private EssentiaIntegrationStructure() {
     }
@@ -174,6 +177,9 @@ public final class EssentiaIntegrationStructure {
     }
 
     public static void dismantleAround(Level level, BlockPos around) {
+        if (DISMANTLING.contains(level)) {
+            return;
+        }
         BlockPos controller = findFormedController(level, around);
         if (controller != null) {
             dismantle(level, controller);
@@ -182,7 +188,15 @@ public final class EssentiaIntegrationStructure {
 
     /** 拆解：按原朝向恢复工程构材/加固源质储罐。 */
     public static void dismantle(Level level, BlockPos origin) {
-        if (level == null) return;
+        if (level == null || !DISMANTLING.add(level)) return;
+        try {
+            restore(level, origin);
+        } finally {
+            DISMANTLING.remove(level);
+        }
+    }
+
+    private static void restore(Level level, BlockPos origin) {
         int rotation = 0;
         if (level.getBlockEntity(origin) instanceof EssentiaIntegrationBlockEntity station) {
             rotation = station.getRotation();

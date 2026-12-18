@@ -262,7 +262,7 @@ public class LargeCentrifugeControllerBlockEntity extends BlockEntity implements
             sync();
             return;
         }
-        setChanged();
+        // 进度随每 10 刻一次的 sync() 存盘，不必每刻标脏
         dirty = true;
     }
 

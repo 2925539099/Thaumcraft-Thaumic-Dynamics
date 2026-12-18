@@ -13,8 +13,8 @@ import thaumcraft.client.renderers.item.ItemRenderTuning;
  * 矩阵枢纽的物品形态（物品栏、手持、掉地）。
  *
  * <p>变换链与原版符文矩阵的 {@code InfusionMatrixItemRenderer} 完全一致：
- * {@code ItemRenderTuning.apply} → 平移到方块中心 → {@code LegacyBlockItemTransforms}
- * → 平移回方块空间 → 绘制矩阵。原版的 {@code LegacyBlockItemTransforms} 是包私有类，
+ * {@code ItemRenderTuning.apply} → 平移到方块中心 → {@code Tc4BlockItemTransforms}
+ * → 平移回方块空间 → 绘制矩阵。原版的 {@code Tc4BlockItemTransforms} 是包私有类，
  * 无法直接调用，这里按反编译结果原样复刻。</p>
  */
 public final class MatrixHubItemRenderer extends BlockEntityWithoutLevelRenderer {
@@ -38,7 +38,7 @@ public final class MatrixHubItemRenderer extends BlockEntityWithoutLevelRenderer
         poseStack.popPose();
     }
 
-    /** 原版 thaumcraft.client.renderers.item.LegacyBlockItemTransforms 的复刻。 */
+    /** 原版 thaumcraft.client.renderers.item.Tc4BlockItemTransforms 的复刻。 */
     private static void applyLegacyTransforms(ItemDisplayContext context, PoseStack poseStack) {
         switch (context) {
             case GUI -> {

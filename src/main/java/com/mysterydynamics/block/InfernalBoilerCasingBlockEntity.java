@@ -182,7 +182,7 @@ public class InfernalBoilerCasingBlockEntity extends FluidTankBlockEntity
     @Override
     public int addToContainer(Aspect aspect, int amount) {
         InfernalBoilerBlockEntity controller = controller();
-        return controller == null ? 0 : controller.addToContainer(aspect, amount);
+        return controller == null ? amount : controller.addToContainer(aspect, amount);
     }
 
     @Override

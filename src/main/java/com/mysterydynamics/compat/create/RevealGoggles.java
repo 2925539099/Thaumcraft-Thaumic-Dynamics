@@ -65,7 +65,7 @@ public final class RevealGoggles {
             }
             if (!level.isClientSide) {
                 level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_GOLD.value(), SoundSource.BLOCKS, 0.5F, 1.0F);
-                LOGGER.info("[goggles] attached {} at {}", suffix, pos);
+                LOGGER.debug("[goggles] attached {} at {}", suffix, pos);
             }
         }
         return true;
