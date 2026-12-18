@@ -199,5 +199,6 @@
   "item.mystery_dynamics.pencil": "Pencil",
   "tc.research_name.PENCIL": "Pencil",
   "tc.research_text.PENCIL": "100% Natural",
-  "mystery_dynamics.research.pencil.text": "A pencil is a cheap consumable, but it can be made cheaper still.<BR><BR>By replacing graphite with treated charcoal, you get a pencil that will not last long.<BR><BR>Still, it is far handier than a quill, if only because it takes up so little room."
+  "mystery_dynamics.research.pencil.text": "A pencil is a cheap consumable, but it can be made cheaper still.<BR><BR>By replacing graphite with treated charcoal, you get a pencil that will not last long.<BR><BR>Still, it is far handier than a quill, if only because it takes up so little room.",
+  "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "Matrix Hub details"
 }

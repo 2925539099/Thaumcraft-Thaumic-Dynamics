@@ -10,7 +10,7 @@
 | `flywheel-neoforge-*.jar` | 同上 | `1.21.1-1.0.6` |
 | `Registrate-*.jar` | 同上 | `MC1.21-1.3.0+67` |
 | `curios-neoforge-*.jar` | Curios | `9.5.1+1.21.1` |
-| `thaumcraft-*.jar` | 神秘时代移植版（必需前置） | `0.6.0`（`getCraftingRecipes()` 自 0.6.0 起只读，须用 `addCraftingRecipe`） |
+| `thaumcraft-*.jar` | 神秘时代移植版（必需前置） | `0.7.1`（`InfusionMatrixBehavior` 自 0.7.1 起提供；`getCraftingRecipes()` 自 0.6.0 起只读，须用 `addCraftingRecipe`） |
 
 Ponder / Flywheel / Registrate 不用单独下载：jar 就是 zip，从 Create jar 的 `META-INF/jarjar/` 里解出来即可。
 

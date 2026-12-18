@@ -42,8 +42,23 @@ def depJars = depPatterns.collect { pattern ->
     }
     matches.last()
 }
+
+// 自动测试（SCEX 本地）：不进 jar。只把运行必需的前置放进测试服务端，Ponder/Flywheel/Registrate 由 Create 内嵌提供。
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    gametestImplementation.extendsFrom implementation
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestRuntimeOnly.extendsFrom runtimeOnly
+}
+
 dependencies {
     compileOnly files(depJars)
+    gametestRuntimeOnly files(depJars.findAll { it.name ==~ /(create|curios-neoforge|thaumcraft)-.*/ })
 }
 
 // 源码包不是模组，剔除元数据并单独输出（同盔甲附加的处理）
@@ -59,6 +74,7 @@ tasks.withType(JavaCompile).configureEach {
 
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo sourceSets.gametest
 
     runs {
         client {
@@ -68,11 +84,20 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('run/gametest')
+            // jar 清单里的 MixinConfigs 在开发环境不生效，用启动参数补上。
+            programArguments.addAll('--port', '0', '--mixin.config', 'mystery_dynamics.mixins.json')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mystery_dynamics'
+        }
     }
 
     mods {
         "mystery_dynamics" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
@@ -89,5 +114,15 @@ processResources {
 
     filesMatching('META-INF/neoforge.mods.toml') {
         expand version: project.version
+    }
+}
+
+// 启动即崩溃的服务端退出码也是 0，所以还要看日志里的汇总行。
+tasks.named('runGameTestServer') {
+    doLast {
+        def log = file('run/gametest/logs/latest.log')
+        if (!log.isFile() || !(log.getText('UTF-8') =~ /All \d+ required tests passed/)) {
+            throw new GradleException('GameTest 没有全部通过，见 run/gametest/logs/latest.log')
+        }
     }
 }

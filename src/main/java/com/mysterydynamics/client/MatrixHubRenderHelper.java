@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 
-/** 从神秘时代 LegacyBlockEntityRenderHelper 提取的立方体绘制工具，UV 布局与原版一致。 */
+/** 从神秘时代 Tc4BlockEntityRenderHelper 提取的立方体绘制工具，UV 布局与原版一致。 */
 final class MatrixHubRenderHelper {
 
     private MatrixHubRenderHelper() {

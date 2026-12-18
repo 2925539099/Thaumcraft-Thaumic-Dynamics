@@ -199,5 +199,6 @@
   "item.mystery_dynamics.pencil": "铅笔",
   "tc.research_name.PENCIL": "铅笔",
   "tc.research_text.PENCIL": "100%原生态",
-  "mystery_dynamics.research.pencil.text": "铅笔是一种很廉价的消耗品，但是它可以更廉价一些。<BR><BR>用经过处理的木炭来代替石墨，你得到了一支不是特别耐用的铅笔。<BR><BR>不过它相对于羽毛笔来说要方便不少，毕竟不是特别的占地方。"
+  "mystery_dynamics.research.pencil.text": "铅笔是一种很廉价的消耗品，但是它可以更廉价一些。<BR><BR>用经过处理的木炭来代替石墨，你得到了一支不是特别耐用的铅笔。<BR><BR>不过它相对于羽毛笔来说要方便不少，毕竟不是特别的占地方。",
+  "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "矩阵枢纽信息"
 }

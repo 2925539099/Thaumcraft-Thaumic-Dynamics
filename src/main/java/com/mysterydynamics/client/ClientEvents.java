@@ -113,16 +113,19 @@ public final class ClientEvents {
                 InfernalBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_TURBINE_BE.get(),
                 ArcaneTurbineRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.ESSENTIA_INTEGRATION_BE.get(),
-                EssentiaIntegrationRenderer::new);
         event.registerEntityRenderer(EntityType.VILLAGER, MysticVillagerRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerGeometryLoaders(
+            net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders event) {
+        event.register(EssentiaStationModel.LOADER, new EssentiaStationModel.Loader());
     }
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         // 游戏总线监听只注册一次（RegisterRenderers 不保证只触发一次）。
         NeoForge.EVENT_BUS.addListener(InfernalBoilerWorldRenderer::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(EssentiaIntegrationWorldRenderer::onRenderLevel);
         event.enqueueWork(ClientEvents::preloadResearchIcons);
     }
 

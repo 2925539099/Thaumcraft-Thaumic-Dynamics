@@ -3,6 +3,7 @@ import com.mysterydynamics.ModBlocks;
 
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.mysterydynamics.compat.BlockScan;
 import com.mysterydynamics.compat.InfernalBoilerStructure;
 
 import net.createmod.catnip.animation.AnimationTickHolder;
@@ -280,47 +281,22 @@ public class ArcaneTurbineBlockEntity extends GeneratingKineticBlockEntity {
 
 
     public static int countTurbinesForTank(FluidTankBlockEntity tank) {
-        if (tank == null || tank.getLevel() == null) {
-            return 0;
-        }
-        var level = tank.getLevel();
-        BlockPos origin = tank.getBlockPos();
-        java.util.Set<BlockPos> found = new java.util.HashSet<>();
-        for (int y = 0; y < tank.getHeight(); y++) {
-            for (int x = 0; x < tank.getWidth(); x++) {
-                for (int z = 0; z < tank.getWidth(); z++) {
-                    BlockPos tankPos = origin.offset(x, y, z);
-                    if (!(level.getBlockEntity(tankPos) instanceof FluidTankBlockEntity)) {
-                        continue;
-                    }
-                    for (Direction direction : Direction.Plane.HORIZONTAL) {
-                        BlockPos neighbor = tankPos.relative(direction);
-                        BlockState state = level.getBlockState(neighbor);
-                        if (state.is(com.mysterydynamics.ModBlocks.ARCANE_TURBINE.get())
-                                && state.getValue(ArcaneTurbineBlock.HALF) == DoubleBlockHalf.LOWER) {
-                            found.add(neighbor.immutable());
-                        }
-                    }
-                }
-            }
-        }
-        return found.size();
+        return tank == null ? 0 : BlockScan.turbinesOn(tank);
     }
 
     public static int countTurbines(net.minecraft.world.level.Level level, BlockPos center, int radius) {
         if (level == null) {
             return 0;
         }
-        java.util.Set<BlockPos> found = new java.util.HashSet<>();
-        for (BlockPos pos : BlockPos.betweenClosed(
-                center.offset(-radius, -1, -radius), center.offset(radius, 2, radius))) {
-            BlockState state = level.getBlockState(pos);
-            if (state.is(com.mysterydynamics.ModBlocks.ARCANE_TURBINE.get())
-                    && state.getValue(ArcaneTurbineBlock.HALF) == DoubleBlockHalf.LOWER) {
-                found.add(pos.immutable());
-            }
-        }
-        return found.size();
+        int[] found = new int[1];
+        BlockScan.find(level, center.offset(-radius, -1, -radius), center.offset(radius, 2, radius),
+                block -> block.is(ModBlocks.ARCANE_TURBINE.get()), (pos, state) -> {
+                    if (state.getValue(ArcaneTurbineBlock.HALF) == DoubleBlockHalf.LOWER) {
+                        found[0]++;
+                    }
+                    return false;
+                });
+        return found[0];
     }
 
     /** 上半部分没有独立动力网络，护目镜信息直接读取下半部分。 */
