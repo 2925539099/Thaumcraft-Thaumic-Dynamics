@@ -107,6 +107,7 @@ public class MysteryDynamics {
                         output.accept(PENCIL.get());
                         output.accept(ALCHEMICAL_BRASS_INGOT.get());
                         output.accept(ARCANE_HYDRAULIC_PRESS_ITEM.get());
+                        output.accept(MYSTIC_PRESS_ITEM.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
                         output.accept(ALCHEMY_WORKSHOP_ITEM.get());
@@ -240,6 +241,9 @@ public class MysteryDynamics {
             BlockStressValues.RPM.register(ARCANE_HYDRAULIC_PRESS.get(),
                     new BlockStressValues.GeneratedRpm(
                             Math.round(com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.RPM), false));
+            // 神秘冲压机：耗应力设备，冲击 16.0 SU/RPM（动力冲压机 8.0 的两倍）
+            BlockStressValues.IMPACTS.register(MYSTIC_PRESS.get(),
+                    () -> (double) com.mysterydynamics.block.MysticPressBlockEntity.STRESS_IMPACT);
             for (Block block : List.<Block>of(ARCANE_TURBINE.get(),
                     INFERNAL_BOILER.get(), INFERNAL_BOILER_FACE.get(),
                     INFERNAL_BOILER_CASING.get(), INFERNAL_BOILER_SHELL.get(),

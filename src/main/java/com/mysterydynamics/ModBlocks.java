@@ -1,6 +1,7 @@
 package com.mysterydynamics;
 
 import com.mysterydynamics.block.ArcaneHydraulicPressBlock;
+import com.mysterydynamics.block.MysticPressBlock;
 import com.mysterydynamics.block.ArcaneHydraulicPressTopBlock;
 import com.mysterydynamics.block.ArcaneTurbineBlock;
 import com.mysterydynamics.block.GolemPowerBlock;
@@ -78,8 +79,9 @@ public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBloc
             "arcane_hydraulic_press", () -> new ArcaneHydraulicPressBlock(
                     net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                             .mapColor(net.minecraft.world.level.material.MapColor.METAL)
-                            .strength(3.5F)
-                            .sound(net.minecraft.world.level.block.SoundType.METAL)
+                            .strength(4.0F, 20.0F)
+                            .requiresCorrectToolForDrops()
+                            .sound(net.minecraft.world.level.block.SoundType.STONE)
                             .noOcclusion()));
 
     /** 奥法液压机上半格：真实方块，满格碰撞箱，不可见。 */
@@ -87,9 +89,20 @@ public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBloc
             "arcane_hydraulic_press_top", () -> new ArcaneHydraulicPressTopBlock(
                     net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                             .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                            .strength(4.0F, 20.0F)
+                            .requiresCorrectToolForDrops()
+                            .sound(net.minecraft.world.level.block.SoundType.STONE)
+                            .noOcclusion()));
+    /** 神秘冲压机：耗应力冲压机，一次最多 16 个，应力冲击为动力冲压机的两倍。 */
+    public static final DeferredBlock<MysticPressBlock> MYSTIC_PRESS = BLOCKS.register(
+            "mystic_press", () -> new MysticPressBlock(
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                            .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                             .strength(3.5F)
                             .sound(net.minecraft.world.level.block.SoundType.METAL)
+                            .requiresCorrectToolForDrops()
                             .noOcclusion()));
+
 
     /** 炼狱锅炉 3×3×3 主体，继承 Create 流体储罐。 */
     public static final DeferredBlock<InfernalBoilerBlock> INFERNAL_BOILER = BLOCKS.register(

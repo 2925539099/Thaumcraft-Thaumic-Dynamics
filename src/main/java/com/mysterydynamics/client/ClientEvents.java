@@ -110,6 +110,7 @@ public final class ClientEvents {
         // 普通矩阵继续用本体的渲染器（含它更大的渲染包围盒和注魔特效）。
         event.registerBlockEntityRenderer(ModBlockEntities.REDSTONE_ENGINE_BE.get(), RedstoneEngineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_HYDRAULIC_PRESS_BE.get(), ArcaneHydraulicPressRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MYSTIC_PRESS_BE.get(), MysticPressRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFERNAL_BOILER_BE.get(),
                 InfernalBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_TURBINE_BE.get(),
@@ -126,6 +127,7 @@ public final class ClientEvents {
         NeoForge.EVENT_BUS.addListener(EssentiaIntegrationWorldRenderer::onRenderLevel);
         event.enqueueWork(ClientEvents::preloadResearchIcons);
         event.enqueueWork(ArcaneHydraulicPressModels::init);
+        event.enqueueWork(MysticPressModels::init);
     }
 
     @SubscribeEvent

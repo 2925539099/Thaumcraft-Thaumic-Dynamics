@@ -163,6 +163,10 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
     public static final DeferredItem<Item> ALCHEMICAL_BRASS_INGOT =
             ITEMS.register("alchemical_brass_ingot", () -> new Item(new Item.Properties()));
 
+    // ---- 神秘冲压机方块物品 ----
+    public static final DeferredItem<BlockItem> MYSTIC_PRESS_ITEM =
+            ITEMS.registerSimpleBlockItem(MYSTIC_PRESS);
+
     // ---- 奥法液压机方块物品 ----
     public static final DeferredItem<BlockItem> ARCANE_HYDRAULIC_PRESS_ITEM =
             ITEMS.registerSimpleBlockItem(ARCANE_HYDRAULIC_PRESS);

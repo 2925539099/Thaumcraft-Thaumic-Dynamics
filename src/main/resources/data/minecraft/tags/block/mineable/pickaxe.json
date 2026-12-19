@@ -28,6 +28,9 @@
     "mystery_dynamics:matrix_hub",
     "mystery_dynamics:arcane_mechanical_construct",
     "mystery_dynamics:untuned_essentia_splitter",
-    "mystery_dynamics:infusion_pillar"
+    "mystery_dynamics:infusion_pillar",
+    "mystery_dynamics:arcane_hydraulic_press",
+    "mystery_dynamics:arcane_hydraulic_press_top",
+    "mystery_dynamics:mystic_press"
   ]
 }

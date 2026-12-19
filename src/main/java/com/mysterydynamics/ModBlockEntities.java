@@ -1,6 +1,7 @@
 package com.mysterydynamics;
 
 import com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity;
+import com.mysterydynamics.block.MysticPressBlockEntity;
 import com.mysterydynamics.block.ArcaneTurbineBlockEntity;
 import com.mysterydynamics.block.GolemPowerBlockEntity;
 import com.mysterydynamics.block.InfernalBoilerBlockEntity;
@@ -50,6 +51,11 @@ public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             BLOCK_ENTITY_TYPES.register("arcane_hydraulic_press", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new ArcaneHydraulicPressBlockEntity(arcaneHydraulicPressType(), pos, state),
                     ARCANE_HYDRAULIC_PRESS.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MysticPressBlockEntity>> MYSTIC_PRESS_BE =
+            BLOCK_ENTITY_TYPES.register("mystic_press", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new MysticPressBlockEntity(mysticPressType(), pos, state),
+                    MYSTIC_PRESS.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfernalBoilerBlockEntity>> INFERNAL_BOILER_BE =
             BLOCK_ENTITY_TYPES.register("infernal_boiler", () -> BlockEntityType.Builder.of(
@@ -116,6 +122,10 @@ public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
 
     private static BlockEntityType<?> arcaneHydraulicPressType() {
         return ARCANE_HYDRAULIC_PRESS_BE.get();
+    }
+
+    private static BlockEntityType<?> mysticPressType() {
+        return MYSTIC_PRESS_BE.get();
     }
 
     private static BlockEntityType<?> infernalBoilerType() {
