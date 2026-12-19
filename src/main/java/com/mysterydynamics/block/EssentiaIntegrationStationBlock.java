@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,11 +25,6 @@ public class EssentiaIntegrationStationBlock extends Block implements EntityBloc
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.INVISIBLE;
-    }
-
-    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new EssentiaIntegrationBlockEntity(
                 ModBlockEntities.ESSENTIA_INTEGRATION_BE.get(), pos, state);
@@ -45,6 +39,19 @@ public class EssentiaIntegrationStationBlock extends Block implements EntityBloc
                 EssentiaIntegrationBlockEntity.serverTick(lvl, pos, st, station);
             }
         };
+    }
+
+    /**
+     * 钻头、爆炸、/setblock 等不经过玩家的移除也要拆整座，不留下半座还在工作的站。
+     * 被整体搬走（movedByPiston）不算移除。
+     */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+                            boolean movedByPiston) {
+        if (!level.isClientSide && !movedByPiston && !newState.is(this)) {
+            EssentiaIntegrationStructure.dismantleAround(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

@@ -3,14 +3,18 @@ package com.mysterydynamics.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.EssentiaCapabilities;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aspects.IEssentiaTransport;
@@ -24,11 +28,24 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
 
     public static final int CAPACITY = 3500;
 
+    /** 整座站的格数；模型按“朝向 × 格”取片。 */
+    public static final int PARTS = 27;
+    /** 这一格画模型的哪一片（{@link #partIndex}）。 */
+    public static final ModelProperty<Integer> PART = new ModelProperty<>();
+
     private final AspectList aspects = new AspectList();
     private boolean formed;
     private int rotation;
-    private BlockPos owner = BlockPos.ZERO;
+    /** 这一格在站里的位置（{@link #partIndex} 在朝向 0 时的值）；不属于任何站时为 -1。 */
+    private int place = -1;
+    /** 底层中心的位置，由 place 和自己的坐标算出；不属于任何站时为 null。 */
+    private BlockPos owner;
     private boolean controller;
+    /** 端口朝外的方向；不是端口时为 null。由 owner 和 rotation 算出。 */
+    private Direction port;
+    /** 端口外面那一格的源质接口；外面的方块变了会自动重查。 */
+    private BlockCapabilityCache<IEssentiaTransport, Direction> outside;
+    private boolean partsChecked;
 
     public EssentiaIntegrationBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -44,6 +61,7 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
 
     public void setRotation(int rotation) {
         this.rotation = rotation & 3;
+        locate();
         setChanged();
     }
 
@@ -57,42 +75,63 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
 
     /** 所有 27 个存储站方块都记录同一个 origin。 */
     public void setOwner(BlockPos origin) {
-        this.owner = origin.immutable();
-        this.controller = worldPosition.equals(owner);
+        place = placeFrom(origin);
+        locate();
         setChanged();
     }
 
     /** 成型时记录的主控（底层中心）位置；未成型的方块返回 null。 */
     public BlockPos ownerPos() {
-        return owner == null || owner.equals(BlockPos.ZERO) ? null : owner;
+        return owner;
     }
 
     private EssentiaIntegrationBlockEntity controllerBE() {
         if (controller) return this;
-        if (level == null || owner == null || owner.equals(BlockPos.ZERO)) return null;
+        if (level == null || owner == null) return null;
         return level.getBlockEntity(owner) instanceof EssentiaIntegrationBlockEntity be ? be : null;
+    }
+
+    /** 模型片的编号；(x, y, z) 是相对底层中心的世界偏移，不在站内时返回 -1。 */
+    public static int partIndex(int rotation, int x, int y, int z) {
+        return x < -1 || x > 1 || z < -1 || z > 1 || y < 0 || y > 2 ? -1
+                : (rotation & 3) * PARTS + y * 9 + (z + 1) * 3 + x + 1;
+    }
+
+    private int placeFrom(BlockPos origin) {
+        return partIndex(0, worldPosition.getX() - origin.getX(), worldPosition.getY() - origin.getY(),
+                worldPosition.getZ() - origin.getZ());
+    }
+
+    private int part() {
+        return place < 0 ? -1 : rotation * PARTS + place;
+    }
+
+    @Override
+    public ModelData getModelData() {
+        int part = part();
+        return part < 0 ? ModelData.EMPTY : ModelData.builder().with(PART, part).build();
+    }
+
+    /** place 或 rotation 变了以后重算。端口在底层两侧：局部 x=±1、y=0，朝外。 */
+    private void locate() {
+        owner = place < 0 ? null : worldPosition.offset(1 - place % 3, -(place / 9), 1 - place / 3 % 3);
+        controller = worldPosition.equals(owner);
+        port = null;
+        outside = null;
+        if (owner == null || worldPosition.getY() != owner.getY()) return;
+        boolean alongZ = (rotation & 1) == 1;
+        int dx = worldPosition.getX() - owner.getX();
+        int dz = worldPosition.getZ() - owner.getZ();
+        int out = alongZ ? dz : dx;
+        if (Math.abs(out) == 1) {
+            port = Direction.fromAxisAndDirection(alongZ ? Direction.Axis.Z : Direction.Axis.X,
+                    out > 0 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE);
+        }
     }
 
     /** 端口朝外的方向；非端口返回 null。 */
     private Direction portFace() {
-        if (controller || owner == null || owner.equals(BlockPos.ZERO)) return null;
-        int dx = worldPosition.getX() - owner.getX();
-        int dz = worldPosition.getZ() - owner.getZ();
-        if (worldPosition.getY() != owner.getY()) return null;
-        int lx;
-        switch (rotation & 3) {
-            case 1 -> lx = -dz;
-            case 2 -> lx = -dx;
-            case 3 -> lx = dz;
-            default -> lx = dx;
-        }
-        if (Math.abs(lx) != 1) return null;
-        return switch (rotation & 3) {
-            case 1 -> lx < 0 ? Direction.SOUTH : Direction.NORTH;
-            case 2 -> lx < 0 ? Direction.EAST : Direction.WEST;
-            case 3 -> lx < 0 ? Direction.NORTH : Direction.SOUTH;
-            default -> lx < 0 ? Direction.WEST : Direction.EAST;
-        };
+        return port;
     }
 
     @Override
@@ -140,7 +179,7 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
 
     @Override
     public int addEssentia(Aspect aspect, int amount, Direction side) {
-        return side == portFace() ? addToContainer(aspect, amount) : 0;
+        return side == portFace() ? accept(aspect, amount) : 0;
     }
 
     @Override
@@ -175,54 +214,69 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
         return 0;
     }
 
-    /** 端口位于底层两侧：局部 x=±1、y=0。 */
     private boolean isPort() {
-        if (controller || owner == null || owner.equals(BlockPos.ZERO)) return false;
-        int dx = worldPosition.getX() - owner.getX();
-        int dz = worldPosition.getZ() - owner.getZ();
-        if (worldPosition.getY() != owner.getY()) return false;
-        int lx;
-        switch (rotation & 3) {
-            case 1 -> lx = -dz;
-            case 2 -> lx = -dx;
-            case 3 -> lx = dz;
-            default -> lx = dx;
-        }
-        return Math.abs(lx) == 1;
+        return port != null;
     }
 
-    /** 端口主动从相邻源质管道抽取，避免只依赖管道自身的推送时机。 */
+    /** 端口主动从外面的源质管道抽取，避免只依赖管道自身的推送时机。只认端口朝外的那一面。 */
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos,
                                   net.minecraft.world.level.block.state.BlockState state,
                                   EssentiaIntegrationBlockEntity be) {
         if (level.isClientSide) return;
-        if (be.controller && level.getGameTime() % 10L == 0L) {
-            be.flushSync();
+        if (be.controller) {
+            if (!be.partsChecked) be.claimParts();
+            if (level.getGameTime() % 10L == 0L) be.flushSync();
+            return;
         }
-        if (!be.isPort()) return;
+        Direction out = be.port;
+        if (out == null) return;
         EssentiaIntegrationBlockEntity controller = be.controllerBE();
         if (controller == null || controller.aspects.totalAmount() >= CAPACITY) return;
-        for (Direction direction : Direction.values()) {
-            if (!(level.getBlockEntity(pos.relative(direction)) instanceof IEssentiaTransport source)
-                    || source instanceof EssentiaIntegrationBlockEntity) continue;
-            Direction face = direction.getOpposite();
-            if (!source.canOutputTo(face)) continue;
-            Aspect aspect = source.getEssentiaType(face);
-            if (aspect == null) aspect = source.getEssentiaType(null);
-            if (aspect == null) continue;
-            int moved = source.takeEssentia(aspect, 1, face);
-            if (moved > 0) {
-                controller.addToContainer(aspect, moved);
-                return;
-            }
+        IEssentiaTransport source = be.outside((ServerLevel) level);
+        Direction face = out.getOpposite();
+        if (source == null || source instanceof EssentiaIntegrationBlockEntity || !source.canOutputTo(face)) return;
+        Aspect aspect = source.getEssentiaType(face);
+        if (aspect == null) aspect = source.getEssentiaType(null);
+        if (aspect == null) return;
+        int moved = source.takeEssentia(aspect, 1, face);
+        if (moved > 0) {
+            controller.accept(aspect, moved);
         }
     }
 
-    @Override
-    public AABB getRenderBoundingBox() {
-        BlockPos pos = getBlockPos();
-        return new AABB(pos.getX() - 1.0D, pos.getY(), pos.getZ() - 1.0D,
-                pos.getX() + 2.0D, pos.getY() + 3.0D, pos.getZ() + 2.0D).inflate(0.5D);
+    /** 先用能力；只实现接口、没有注册能力的方块实体也认，规则同 {@link EssentiaCapabilities#find}。 */
+    private IEssentiaTransport outside(ServerLevel level) {
+        if (outside == null) {
+            outside = BlockCapabilityCache.create(EssentiaCapabilities.TRANSPORT, level, worldPosition.relative(port),
+                    port.getOpposite());
+        }
+        IEssentiaTransport transport = outside.getCapability();
+        if (transport != null) return transport;
+        return level.isLoaded(outside.pos())
+                && level.getBlockEntity(outside.pos()) instanceof IEssentiaTransport other ? other : null;
+    }
+
+    /**
+     * 载入后核对一次：被结构方块等整体复制或转了方向的站，各格记的归属不对，由主控改成自己。
+     */
+    private void claimParts() {
+        if (level == null || !formed) {
+            partsChecked = true;
+            return;
+        }
+        BlockPos from = worldPosition.offset(-1, 0, -1);
+        BlockPos to = worldPosition.offset(1, 2, 1);
+        if (!level.hasChunksAt(from, to)) return;
+        partsChecked = true;
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            if (level.getBlockEntity(pos) instanceof EssentiaIntegrationBlockEntity part
+                    && !part.formed && (!worldPosition.equals(part.owner) || part.rotation != rotation)) {
+                part.setRotation(rotation);
+                part.setOwner(worldPosition);
+                level.sendBlockUpdated(part.worldPosition, part.getBlockState(), part.getBlockState(),
+                        Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     /** 存量有变化：标脏，并在下一个 10 刻节拍统一发一次方块更新（以前每加 1 点就发一个包）。 */
@@ -267,8 +321,14 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
         return be != null && be.aspects.totalAmount() < CAPACITY;
     }
 
+    /** 按本体约定返回没收下的量。 */
     @Override
     public int addToContainer(Aspect aspect, int amount) {
+        return amount - accept(aspect, amount);
+    }
+
+    /** 返回收下的量。 */
+    private int accept(Aspect aspect, int amount) {
         if (!controller && !isPort()) return 0;
         EssentiaIntegrationBlockEntity be = controllerBE();
         if (be == null || aspect == null || amount <= 0) return 0;
@@ -317,21 +377,25 @@ public class EssentiaIntegrationBlockEntity extends com.simibubi.create.foundati
         super.saveAdditional(tag, registries);
         tag.putBoolean("Formed", formed);
         tag.putInt("Rotation", rotation);
-        tag.putLong("Owner", owner.asLong());
+        if (owner != null) tag.putLong("Owner", owner.asLong());
         aspects.writeToNBT(tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        int shown = part();
         formed = tag.getBoolean("Formed");
         rotation = tag.getInt("Rotation") & 3;
-        owner = BlockPos.of(tag.getLong("Owner"));
-        controller = worldPosition.equals(owner);
-        if (controller && owner.equals(BlockPos.ZERO)) {
-            owner = worldPosition.immutable();
-            controller = true;
-        }
+        // 旧存档把“没有归属”写成原点，被复制到别处的站记着原来的位置：离得太远都当作没有归属，由主控认领
+        place = formed ? placeFrom(worldPosition)
+                : tag.contains("Owner") ? placeFrom(BlockPos.of(tag.getLong("Owner"))) : -1;
+        locate();
         aspects.readFromNBT(tag);
+        // 存量同步也走这里，只有换了片才重建区块网格
+        if (level != null && level.isClientSide && shown != part()) {
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+        }
     }
 }

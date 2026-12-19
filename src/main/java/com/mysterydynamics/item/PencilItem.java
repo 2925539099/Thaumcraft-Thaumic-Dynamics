@@ -82,7 +82,7 @@ public class PencilItem extends Item implements IScribeTools {
             return false;
         }
         CustomData data = components.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.copyTag().getBoolean(MARKER_KEY);
+        return data != null && data.contains(MARKER_KEY) && data.copyTag().getBoolean(MARKER_KEY);
     }
 
     /** 校验 mixin 用：当前是否在构建本物品。 */

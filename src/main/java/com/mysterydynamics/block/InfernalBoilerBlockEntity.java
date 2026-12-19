@@ -2,6 +2,7 @@ package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 import com.mysterydynamics.ModBlocks;
 
+import com.mysterydynamics.compat.BlockScan;
 import com.mysterydynamics.compat.InfernalBoilerCompat;
 import com.mysterydynamics.compat.InfernalBoilerStructure;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -24,6 +25,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.fml.ModList;
 import thaumcraft.api.aspects.Aspect;
@@ -47,8 +49,6 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
     public static final int MAX_FIRE_ESSENTIA = 256;
     /** 与 Create 满级 3×3×32 储罐相同的容量：288 × 8000 mB。 */
     public static final int MAX_WATER_CAPACITY = 2_304_000;
-
-    private static final Direction[] DIRECTIONS = Direction.values();
 
     /** 是否已记录成型数据。不能用 origin == BlockPos.ZERO 判断，(0,0,0) 也是合法坐标。 */
     private boolean formed;
@@ -167,7 +167,8 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
         }
         if (fireVisTicks > 0) {
             fireVisTicks--;
-            changed = true;
+            // 倒计时每秒存一次就够，不必让区块每刻都等着保存
+            changed |= fireVisTicks % 20 == 0;
             if (fireVisTicks == 0) {
                 // 魔力加热结束时立即同步，护目镜不必等下一次采样才更新。
                 essentiaChanged = true;
@@ -228,37 +229,27 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
             return;
         }
         // 只有 3×3×3 主体能带动蒸汽引擎；底座 casing 不参与动力。
-        java.util.Set<BlockPos> engines = new java.util.HashSet<>();
-        for (int y = 2; y <= 4; y++) {
-            for (int x = 0; x <= 2; x++) {
-                for (int z = 0; z <= 2; z++) {
-                    BlockPos bodyPos = InfernalBoilerStructure.world(
-                            boilerOrigin, x, y, z, rotation);
-                    for (Direction direction : DIRECTIONS) {
-                        BlockPos enginePos = bodyPos.relative(direction);
-                        if (!level.isLoaded(enginePos)) {
-                            continue;
-                        }
-                        BlockState engineState = level.getBlockState(enginePos);
-                        if (!(engineState.getBlock() instanceof SteamEngineBlock)) {
-                            continue;
-                        }
-                        Direction engineBack = SteamEngineBlock.getConnectedDirection(engineState).getOpposite();
-                        if (!enginePos.relative(engineBack).equals(bodyPos)
-                                || !engines.add(enginePos)) {
-                            continue;
-                        }
-                        if (level.getBlockEntity(enginePos) instanceof SteamEngineBlockEntity engine) {
+        BlockPos a = InfernalBoilerStructure.world(boilerOrigin, 0, 2, 0, rotation);
+        BlockPos b = InfernalBoilerStructure.world(boilerOrigin, 2, 4, 2, rotation);
+        BoundingBox body = BoundingBox.fromCorners(a, b);
+        int[] found = new int[1];
+        BlockScan.find(level, new BlockPos(body.minX() - 1, body.minY() - 1, body.minZ() - 1),
+                new BlockPos(body.maxX() + 1, body.maxY() + 1, body.maxZ() + 1),
+                block -> block.getBlock() instanceof SteamEngineBlock, (pos, state) -> {
+                    Direction engineBack = SteamEngineBlock.getConnectedDirection(state).getOpposite();
+                    if (body.isInside(pos.relative(engineBack))) {
+                        found[0]++;
+                        if (level.getBlockEntity(pos) instanceof SteamEngineBlockEntity engine) {
                             engine.source = new WeakReference<>(this);
                         }
                     }
-                }
-            }
-        }
+                    return false;
+                });
+        int engines = found[0];
         int turbines = countShellTurbines();
-        int count = engines.size() + turbines;
-        boolean split = engines.size() != linkedSteamEngines || turbines != linkedTurbines;
-        this.linkedSteamEngines = engines.size();
+        int count = engines + turbines;
+        boolean split = engines != linkedSteamEngines || turbines != linkedTurbines;
+        this.linkedSteamEngines = engines;
         this.linkedTurbines = turbines;
         if (boiler != null && (boiler.attachedEngines != count || split)) {
             boiler.attachedEngines = count;
@@ -284,29 +275,10 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
 
     /** 精确统计贴在炼狱锅炉外壳任意一面上的涡轮机下半部分。 */
     private int countShellTurbines() {
-        java.util.Set<BlockPos> turbines = new java.util.HashSet<>();
-        for (int y = 0; y <= 4; y++) {
-            for (int x = 0; x <= 3; x++) {
-                for (int z = 0; z <= 3; z++) {
-                    BlockPos shellPos = InfernalBoilerStructure.world(boilerOrigin, x, y, z, rotation);
-                    // 4×4×5 包围盒顶部有空位；只统计贴着真实锅炉方块的涡轮机，
-                    // 与 ArcaneTurbineBlockEntity 的供能判定保持一致。
-                    if (!isBoilerPart(level.getBlockState(shellPos))) {
-                        continue;
-                    }
-                    for (Direction direction : Direction.Plane.HORIZONTAL) {
-                        BlockPos neighbor = shellPos.relative(direction);
-                        BlockState state = level.getBlockState(neighbor);
-                        if (state.is(ModBlocks.ARCANE_TURBINE.get())
-                                && state.getValue(ArcaneTurbineBlock.HALF)
-                                == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
-                            turbines.add(neighbor);
-                        }
-                    }
-                }
-            }
-        }
-        return turbines.size();
+        // 4×4×5 包围盒顶部有空位；只统计贴着真实锅炉方块的涡轮机，
+        // 与 ArcaneTurbineBlockEntity 的供能判定保持一致。4×4 的占地与朝向无关。
+        return BlockScan.turbines(level, boilerOrigin, boilerOrigin.offset(3, 4, 3),
+                pos -> isBoilerPart(level.getBlockState(pos)));
     }
 
     private static boolean isBoilerPart(BlockState state) {
@@ -428,7 +400,8 @@ public class InfernalBoilerBlockEntity extends FluidTankBlockEntity implements I
 
     @Override
     public int addToContainer(Aspect aspect, int amount) {
-        return aspect == Aspect.FIRE ? addFireEssentia(amount) : 0;
+        // 按本体约定返回没收下的量
+        return aspect == Aspect.FIRE ? amount - addFireEssentia(amount) : amount;
     }
 
     @Override

@@ -213,5 +213,6 @@
   "mystery_dynamics.research.mystic_press.thanks": "Thanks to Professor Loka for providing the materials",
   "tc.research_name.ARCANE_HYDRAULIC_PRESS": "Arcane Hydraulic Press",
   "tc.research_text.ARCANE_HYDRAULIC_PRESS": "Cutting-edge technology, pushed to the limit — and from it comes........",
-  "mystery_dynamics.research.arcane_hydraulic_press.text": "Faced with a growing demand for sheet metal processing, you decided to overhaul the press entirely.<BR><BR>After retrofitting the press with hydraulic technology, you obtained this powerful machine.<BR><BR>Thanks to advanced hydraulics, it can now process a whole stack of materials at once, and with added components it no longer consumes stress — it outputs some instead.<BR><BR>§mStuffed a tiny golem inside to drive it§r"
+  "mystery_dynamics.research.arcane_hydraulic_press.text": "Faced with a growing demand for sheet metal processing, you decided to overhaul the press entirely.<BR><BR>After retrofitting the press with hydraulic technology, you obtained this powerful machine.<BR><BR>Thanks to advanced hydraulics, it can now process a whole stack of materials at once, and with added components it no longer consumes stress — it outputs some instead.<BR><BR>§mStuffed a tiny golem inside to drive it§r",
+  "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "Matrix Hub details"
 }

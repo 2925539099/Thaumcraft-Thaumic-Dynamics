@@ -465,6 +465,10 @@ public final class InfernalBoilerStructure {
         return findBoiler(level, around, 0);
     }
 
+    private static final java.util.Comparator<BlockPos> SCAN_ORDER = java.util.Comparator
+            .<BlockPos>comparingInt(pos -> pos.getX()).thenComparingInt(pos -> pos.getZ())
+            .thenComparingInt(pos -> pos.getY());
+
     /**
      * 只接受 4×4×5 范围（origin + 旋转后的占地）包含 around 的锅炉，
      * 两座锅炉相邻时不会把 A 的方块认成 B 的。margin 为允许的水平外扩格数，
@@ -486,30 +490,26 @@ public final class InfernalBoilerStructure {
         }
         // 3) shell/正面/旧存档/相邻方块：在附近扫描主体方块。
         // 主体在 origin 上方 2~4 层，origin 在 around 下方 0~4 层，所以 dy 取 -2..4。
-        InfernalBoilerBlockEntity nearby = null;
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
-                if (!level.isLoaded(around.offset(dx, 0, dz))) {
-                    continue;
-                }
-                for (int dy = -2; dy <= 4; dy++) {
-                    BlockPos pos = around.offset(dx, dy, dz);
-                    if (!level.getBlockState(pos).is(ModBlocks.INFERNAL_BOILER.get())
-                            || !(level.getBlockEntity(pos) instanceof InfernalBoilerBlockEntity part)
+        InfernalBoilerBlockEntity[] found = new InfernalBoilerBlockEntity[1];
+        BlockScan.find(level, around.offset(-4, -2, -4), around.offset(4, 4, 4),
+                block -> block.is(ModBlocks.INFERNAL_BOILER.get()),
+                (pos, state) -> {
+                    if (!(level.getBlockEntity(pos) instanceof InfernalBoilerBlockEntity part)
                             || !part.hasFormation()) {
-                        continue;
+                        return false;
                     }
                     if (footprintContains(part.boilerOrigin(), around, 0)) {
-                        return part;
+                        found[0] = part;
+                        return true;
                     }
-                    if (nearby == null && margin > 0
-                            && footprintContains(part.boilerOrigin(), around, margin)) {
-                        nearby = part;
+                    // 夹在两座锅炉中间时，固定认坐标（x、z、y 依次比）最小的那座，与以前的查找顺序一致
+                    if (margin > 0 && footprintContains(part.boilerOrigin(), around, margin)
+                            && (found[0] == null || SCAN_ORDER.compare(pos, found[0].getBlockPos()) < 0)) {
+                        found[0] = part;
                     }
-                }
-            }
-        }
-        return nearby;
+                    return false;
+                });
+        return found[0];
     }
 
     /** 已知 origin 时，在主体所在的 4×4×3 范围内找一个属于它的锅炉部件。 */
