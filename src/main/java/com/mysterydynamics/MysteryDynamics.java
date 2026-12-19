@@ -91,7 +91,7 @@ public class MysteryDynamics {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.mystery_dynamics"))
-                    .icon(() -> new ItemStack(MYSTERY_ITEM.get()))
+                    .icon(() -> new ItemStack(REVEALING_ENGINEER_GOGGLES.get()))
                     .displayItems((params, output) -> {
                         GENERATORS.forEach(block -> output.accept(block.get()));
                         output.accept(GOLEM_POWER_FRAME.get());
@@ -105,6 +105,9 @@ public class MysteryDynamics {
                         output.accept(MATRIX_HUB_ITEM.get());
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());
                         output.accept(PENCIL.get());
+                        output.accept(ALCHEMICAL_BRASS_INGOT.get());
+                        output.accept(ARCANE_HYDRAULIC_PRESS_ITEM.get());
+                        output.accept(MYSTIC_PRESS_ITEM.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
                         output.accept(ALCHEMY_WORKSHOP_ITEM.get());
@@ -231,6 +234,23 @@ public class MysteryDynamics {
                     () -> (double) (RedstoneEngineBlockEntity.MAX_STRESS / RedstoneEngineBlockEntity.MAX_RPM));
             BlockStressValues.RPM.register(REDSTONE_ENGINE.get(),
                     new BlockStressValues.GeneratedRpm(Math.round(RedstoneEngineBlockEntity.MAX_RPM), false));
+            // 奥法液压机：应力源，固定 32 RPM / 256 SU
+            BlockStressValues.CAPACITIES.register(ARCANE_HYDRAULIC_PRESS.get(),
+                    () -> (double) (com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.STRESS
+                            / com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.RPM));
+            BlockStressValues.RPM.register(ARCANE_HYDRAULIC_PRESS.get(),
+                    new BlockStressValues.GeneratedRpm(
+                            Math.round(com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.RPM), false));
+            // 神秘冲压机：耗应力设备，冲击 16.0 SU/RPM（动力冲压机 8.0 的两倍）
+            BlockStressValues.IMPACTS.register(MYSTIC_PRESS.get(),
+                    () -> (double) com.mysterydynamics.block.MysticPressBlockEntity.STRESS_IMPACT);
+            // 物品提示套用 Create 的动能统计：神秘冲压机显示「应力影响 16x RPM」，奥法液压机显示「应力量 8x RPM -> 256su」
+            com.simibubi.create.foundation.item.TooltipModifier.REGISTRY.register(
+                    MYSTIC_PRESS_ITEM.get(),
+                    new com.simibubi.create.foundation.item.KineticStats(MYSTIC_PRESS.get()));
+            com.simibubi.create.foundation.item.TooltipModifier.REGISTRY.register(
+                    ARCANE_HYDRAULIC_PRESS_ITEM.get(),
+                    new com.simibubi.create.foundation.item.KineticStats(ARCANE_HYDRAULIC_PRESS.get()));
             for (Block block : List.<Block>of(ARCANE_TURBINE.get(),
                     INFERNAL_BOILER.get(), INFERNAL_BOILER_FACE.get(),
                     INFERNAL_BOILER_CASING.get(), INFERNAL_BOILER_SHELL.get(),

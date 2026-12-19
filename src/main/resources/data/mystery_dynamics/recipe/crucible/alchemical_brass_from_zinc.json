@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "ALCHEMICAL_BRASS",
+  "order": 3,
+  "aspects": {
+    "instrumentum": 5
+  },
+  "catalyst": "create:zinc_ingot",
+  "result": {
+    "id": "mystery_dynamics:alchemical_brass_ingot",
+    "count": 1
+  }
+}

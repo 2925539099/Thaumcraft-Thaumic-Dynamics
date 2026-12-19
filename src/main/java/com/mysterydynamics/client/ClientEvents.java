@@ -109,6 +109,8 @@ public final class ClientEvents {
         // 不替换本体的注魔矩阵渲染器：矩阵枢纽由 InfusionMatrixRendererMixin 接管，
         // 普通矩阵继续用本体的渲染器（含它更大的渲染包围盒和注魔特效）。
         event.registerBlockEntityRenderer(ModBlockEntities.REDSTONE_ENGINE_BE.get(), RedstoneEngineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_HYDRAULIC_PRESS_BE.get(), ArcaneHydraulicPressRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MYSTIC_PRESS_BE.get(), MysticPressRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INFERNAL_BOILER_BE.get(),
                 InfernalBoilerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_TURBINE_BE.get(),
@@ -127,6 +129,8 @@ public final class ClientEvents {
         // 游戏总线监听只注册一次（RegisterRenderers 不保证只触发一次）。
         NeoForge.EVENT_BUS.addListener(InfernalBoilerWorldRenderer::onRenderLevel);
         event.enqueueWork(ClientEvents::preloadResearchIcons);
+        event.enqueueWork(ArcaneHydraulicPressModels::init);
+        event.enqueueWork(MysticPressModels::init);
     }
 
     @SubscribeEvent

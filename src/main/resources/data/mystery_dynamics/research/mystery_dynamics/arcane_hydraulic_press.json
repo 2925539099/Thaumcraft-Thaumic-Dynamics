@@ -1,0 +1,58 @@
+{
+  "key": "ARCANE_HYDRAULIC_PRESS",
+  "order": 33,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 6,
+  "row": 8,
+  "complexity": 4,
+  "warp": 0,
+  "parents": [
+    "MYSTIC_PRESS",
+    "NEW_CONSTRUCTS"
+  ],
+  "parents_hidden": [
+    "MYSTIC_PRESS",
+    "NEW_CONSTRUCTS"
+  ],
+  "siblings": [],
+  "flags": [
+    "concealed"
+  ],
+  "text_pages": [
+    "mystery_dynamics.research.arcane_hydraulic_press.text"
+  ],
+  "item": "mystery_dynamics:arcane_hydraulic_press",
+  "aspects": [
+    {
+      "aspect": "machina",
+      "amount": 10
+    },
+    {
+      "aspect": "metallum",
+      "amount": 8
+    },
+    {
+      "aspect": "praecantatio",
+      "amount": 8
+    },
+    {
+      "aspect": "fabrico",
+      "amount": 6
+    },
+    {
+      "aspect": "ordo",
+      "amount": 6
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.arcane_hydraulic_press.text",
+      "source": "mystery_dynamics.research.arcane_hydraulic_press.text"
+    },
+    {
+      "type": "ARCANE",
+      "source": "ARCANE_HYDRAULIC_PRESS"
+    }
+  ]
+}

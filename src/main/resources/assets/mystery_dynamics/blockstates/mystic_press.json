@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mystery_dynamics:block/mystic_press/base"
+    },
+    "facing=east": {
+      "model": "mystery_dynamics:block/mystic_press/base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mystery_dynamics:block/mystic_press/base",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mystery_dynamics:block/mystic_press/base",
+      "y": 270
+    }
+  }
+}
