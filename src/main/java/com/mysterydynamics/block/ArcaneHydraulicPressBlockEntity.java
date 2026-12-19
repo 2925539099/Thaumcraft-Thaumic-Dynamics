@@ -1,6 +1,7 @@
 package com.mysterydynamics.block;
 
 import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult;
@@ -28,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -118,6 +120,7 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         this.running = true;
         this.prevRunningTicks = 0;
         this.runningTicks = 0;
+        this.particleItems.clear();
         sendSync();
     }
 
@@ -164,6 +167,12 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
                     if (onBasin()) {
                         applyOnBasin();
                     }
+                    if (level.getBlockState(worldPosition.below(2)).getSoundType() == SoundType.WOOL) {
+                        AllSoundEvents.MECHANICAL_PRESS_ACTIVATION_ON_BELT.playOnServer(level, worldPosition);
+                    } else {
+                        AllSoundEvents.MECHANICAL_PRESS_ACTIVATION.playOnServer(level, worldPosition, 0.5F,
+                                0.75F + Math.abs(getKineticSpeed()) / 1024.0F);
+                    }
                     if (!level.isClientSide) {
                         sendSync();
                     }
@@ -171,6 +180,7 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
                 if (!level.isClientSide && runningTicks > 240) {
                     finished = true;
                     running = false;
+                    particleItems.clear();
                     onPressingCompleted();
                     sendSync();
                 } else {
