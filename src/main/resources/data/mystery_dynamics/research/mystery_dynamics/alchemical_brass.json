@@ -6,7 +6,9 @@
   "row": 3,
   "complexity": 1,
   "warp": 0,
-  "parents": [],
+  "parents": [
+    "THAUMIUM"
+  ],
   "parents_hidden": [],
   "siblings": [],
   "flags": [
