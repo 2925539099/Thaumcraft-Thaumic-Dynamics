@@ -28,7 +28,9 @@ public class ArcaneHydraulicPressRenderer implements BlockEntityRenderer<ArcaneH
         ms.translate(-0.5D, 0.0D, -0.5D);
         SuperByteBuffer base = CachedBuffers.partial(ArcaneHydraulicPressModels.BASE, be.getBlockState());
         base.light(light).overlay(overlay).renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
-        ms.translate(0.0D, be.headOffsetPixels(partialTicks) / 16.0D, 0.0D);
+        float down = be.getRenderedHeadOffset(partialTicks) * be.mode.headOffset;
+        // 模型里冲头已画在最低位：收回时上移 6px，下压时回到原位
+        ms.translate(0.0D, (1.0D - down) * 6.0D / 16.0D, 0.0D);
         SuperByteBuffer head = CachedBuffers.partial(ArcaneHydraulicPressModels.HEAD, be.getBlockState());
         head.light(light).overlay(overlay).renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
         ms.popPose();
