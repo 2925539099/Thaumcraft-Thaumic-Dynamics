@@ -240,6 +240,21 @@ public final class ThaumcraftRecipes {
                 'X', ItemTags.LOGS,
                 'C', new ItemStack(Items.CHARCOAL));
 
+        // 神秘冲压机：奥术工作台，六种原生要素各 10 点，绑定研究 MYSTIC_PRESS
+        // 神秘锭 / 大齿轮 / 神秘锭
+        // 齿轮   / 动力冲压机 / 齿轮
+        // 神秘锭 / 神秘块 / 神秘锭
+        arcane(
+                "MYSTIC_PRESS",
+                new ItemStack(ModBlocks.MYSTIC_PRESS.get()),
+                sixPrimal(10),
+                "ABA", "CDC", "AEA",
+                'A', thaumium,
+                'B', stack("create", "large_cogwheel"),
+                'C', cogwheel,
+                'D', stack("create", "mechanical_press"),
+                'E', thaumiumBlock);
+
         // 动力系统改良：奥法涡轮机
         // 神秘锭 / 鼓风机 / 神秘锭
         // 宏伟之树木板 / 炼金构材 / 宏伟之树木板

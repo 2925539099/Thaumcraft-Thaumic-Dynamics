@@ -1,0 +1,50 @@
+{
+  "key": "MYSTIC_PRESS",
+  "order": 32,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 7,
+  "row": 4,
+  "complexity": 2,
+  "warp": 0,
+  "parents": [
+    "THAUMIUM"
+  ],
+  "parents_hidden": [],
+  "siblings": [],
+  "flags": [],
+  "text_pages": [
+    "mystery_dynamics.research.mystic_press.text",
+    "mystery_dynamics.research.mystic_press.thanks"
+  ],
+  "item": "mystery_dynamics:mystic_press",
+  "aspects": [
+    {
+      "aspect": "machina",
+      "amount": 8
+    },
+    {
+      "aspect": "metallum",
+      "amount": 6
+    },
+    {
+      "aspect": "fabrico",
+      "amount": 4
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.mystic_press.text",
+      "source": "mystery_dynamics.research.mystic_press.text"
+    },
+    {
+      "type": "ARCANE",
+      "source": "MYSTIC_PRESS"
+    },
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.mystic_press.thanks",
+      "source": "mystery_dynamics.research.mystic_press.thanks"
+    }
+  ]
+}

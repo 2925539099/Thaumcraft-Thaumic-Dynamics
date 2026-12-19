@@ -206,5 +206,12 @@
   "mystery_dynamics.research.alchemical_brass.text": "Honestly, copper and zinc are hardly precious metals, yet they still cost far more than iron — especially when made by alchemy, which is dearer still than iron.<BR><BR>Now you can make brass through alchemy: all it takes is a single ingot of iron — or copper, or zinc, for that matter.<BR><BR>If it looks like brass and works like brass, then it is brass.",
   "block.mystery_dynamics.arcane_hydraulic_press": "Arcane Hydraulic Press",
   "block.mystery_dynamics.arcane_hydraulic_press_top": "Arcane Hydraulic Press",
-  "block.mystery_dynamics.mystic_press": "Mystic Press"
+  "block.mystery_dynamics.mystic_press": "Mystic Press",
+  "tc.research_name.MYSTIC_PRESS": "Mystic Press",
+  "tc.research_text.MYSTIC_PRESS": "Beware: the machine may injure people.",
+  "mystery_dynamics.research.mystic_press.text": "Through a differential gear design, you improved this contraption.<BR><BR>Compared to the original design, it is more efficient and can process sixteen items at once.",
+  "mystery_dynamics.research.mystic_press.thanks": "Thanks to Professor Loka for providing the materials",
+  "tc.research_name.ARCANE_HYDRAULIC_PRESS": "Arcane Hydraulic Press",
+  "tc.research_text.ARCANE_HYDRAULIC_PRESS": "Cutting-edge technology, pushed to the limit — and from it comes........",
+  "mystery_dynamics.research.arcane_hydraulic_press.text": "Faced with a growing demand for sheet metal processing, you decided to overhaul the press entirely.<BR><BR>After retrofitting the press with hydraulic technology, you obtained this powerful machine.<BR><BR>Thanks to advanced hydraulics, it can now process a whole stack of materials at once, and with added components it no longer consumes stress — it outputs some instead.<BR><BR>~~Stuffed a tiny golem inside to drive it~~"
 }
