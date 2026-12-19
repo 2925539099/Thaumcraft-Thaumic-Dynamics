@@ -17,7 +17,11 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.recipe.RecipeApplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +30,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.createmod.catnip.math.VecHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +59,8 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
     public boolean finished;
     public Mode mode = Mode.WORLD;
     private int entityScanCooldown = 10;
+    /** 待播放粒子用的物品快照（随客户端包下发后清空）。 */
+    public final List<ItemStack> particleItems = new ArrayList<>();
 
     public ArcaneHydraulicPressBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -211,7 +219,7 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         if (simulate) {
             return true;
         }
-        itemEntity.setItem(itemEntity.getItem()); // no-op，保留实体；下面整摞替换
+        particleItems.add(item.copy());
         RecipeApplier.applyRecipeOn(itemEntity, recipe.get().value(), true);
         return true;
     }
@@ -239,6 +247,7 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         if (simulate) {
             return true;
         }
+        particleItems.add(stack.copy());
         List<ItemStack> results = RecipeApplier.applyRecipeOn(level, stack.copy(), recipe.get().value(), true);
         if (outputList != null) {
             outputList.addAll(results);
@@ -303,7 +312,19 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         if (simulate) {
             return true;
         }
-        if (BasinRecipe.apply(basin, recipe.get())) {
+        particleItems.clear();
+        for (int slot = 0; slot < basin.inputInventory.getSlots(); slot++) {
+            ItemStack in = basin.inputInventory.getItem(slot);
+            if (!in.isEmpty()) {
+                particleItems.add(in.copy());
+            }
+        }
+        // 批量：在工作盆输入够用的前提下连续结算，最多 64 份
+        int crafted = 0;
+        while (crafted < 64 && BasinRecipe.match(basin, recipe.get()) && BasinRecipe.apply(basin, recipe.get())) {
+            crafted++;
+        }
+        if (crafted > 0) {
             basin.inputTank.sendDataImmediately();
             basin.notifyChangeOfContents();
         }
@@ -315,6 +336,46 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
             if (tryProcessInBasin(false)) {
                 sendSync();
             }
+        }
+    }
+
+    private void spawnParticles() {
+        if (particleItems.isEmpty() || level == null || !level.isClientSide) {
+            return;
+        }
+        Vec3 pos;
+        if (mode == Mode.BASIN) {
+            pos = VecHelper.getCenterOf(worldPosition.below(2));
+            for (ItemStack stack : particleItems) {
+                makeCompactingParticleEffect(pos, stack);
+            }
+        } else if (mode == Mode.BELT) {
+            pos = VecHelper.getCenterOf(worldPosition.below(2)).add(0.0, 0.5, 0.0);
+            for (ItemStack stack : particleItems) {
+                makePressingParticleEffect(pos, stack);
+            }
+        } else {
+            pos = VecHelper.getCenterOf(worldPosition.below(1)).add(0.0, -0.25, 0.0);
+            for (ItemStack stack : particleItems) {
+                makePressingParticleEffect(pos, stack);
+            }
+        }
+        particleItems.clear();
+    }
+
+    public void makePressingParticleEffect(Vec3 pos, ItemStack stack) {
+        int amount = getParticleAmount();
+        for (int i = 0; i < amount; i++) {
+            Vec3 motion = VecHelper.offsetRandomly(Vec3.ZERO, level.random, 0.125F).multiply(1.0, 0.0, 1.0);
+            motion = motion.add(0.0, amount != 1 ? 0.125 : 0.0625, 0.0);
+            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), pos.x, pos.y - 0.25, pos.z, motion.x, motion.y, motion.z);
+        }
+    }
+
+    public void makeCompactingParticleEffect(Vec3 pos, ItemStack stack) {
+        for (int i = 0; i < 20; i++) {
+            Vec3 motion = VecHelper.offsetRandomly(Vec3.ZERO, level.random, 0.175F).multiply(1.0, 0.0, 1.0);
+            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), pos.x, pos.y, pos.z, motion.x, motion.y + 0.25, motion.z);
         }
     }
 
@@ -359,6 +420,14 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         tag.putInt("Mode", mode.ordinal());
         tag.putBoolean("Finished", finished);
         tag.putInt("Ticks", runningTicks);
+        if (clientPacket) {
+            ListTag list = new ListTag();
+            for (ItemStack stack : particleItems) {
+                list.add(stack.saveOptional(registries));
+            }
+            tag.put("ParticleItems", list);
+            particleItems.clear();
+        }
     }
 
     @Override
@@ -369,5 +438,11 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         mode = Mode.values()[Math.floorMod(m, Mode.values().length)];
         finished = tag.getBoolean("Finished");
         prevRunningTicks = runningTicks = tag.getInt("Ticks");
+        if (clientPacket) {
+            for (Tag element : tag.getList("ParticleItems", Tag.TAG_COMPOUND)) {
+                particleItems.add(ItemStack.parseOptional(registries, (CompoundTag) element));
+            }
+            spawnParticles();
+        }
     }
 }
