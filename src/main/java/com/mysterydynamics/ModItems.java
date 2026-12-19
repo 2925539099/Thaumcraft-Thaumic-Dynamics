@@ -159,6 +159,10 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             ITEMS.register("pencil",
                     PencilItem::create);
 
+    // ---- 炼金黄铜锭：铁锭 / 铜锭 / 锌锭在坩埚里消耗 5 点工具源质炼成 ----
+    public static final DeferredItem<Item> ALCHEMICAL_BRASS_INGOT =
+            ITEMS.register("alchemical_brass_ingot", () -> new Item(new Item.Properties()));
+
     /** 注册到 Mod 事件总线。 */
     public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
         ITEMS.register(modEventBus);

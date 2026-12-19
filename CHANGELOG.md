@@ -1,5 +1,18 @@
 # 更新日志
 
+## [0.9.8.2] - 2026-12-19
+
+炼金黄铜锭。
+
+### 新增
+
+- 物品「炼金黄铜锭」(`mystery_dynamics:alchemical_brass_ingot`)，贴图与模型随包发布，进入创造模式物品栏。
+- 研究「炼金黄铜锭」：坐标 (4, 3)，简介「似是故人来」，正文三段；`complexity 1`，无前置，写研究笔记解锁。
+- 坩埚配方：铁锭 / 铜锭 / `create:zinc_ingot` 任一作催化剂，消耗 5 点工具（`instrumentum`）源质炼成 1 个炼金黄铜锭，
+  绑定研究 `ALCHEMICAL_BRASS`。配方走本体 0.6.x 的数据驱动格式 `thaumcraft:crucible`。
+- 标签与机械动力的黄铜锭一致：同时在 `c:ingots/brass` 与 `create:create_ingots` 中，可替代黄铜锭参与配方。
+
+
 ## [0.9.8.1] - 2026-12-09
 
 适配神秘时代本体 0.6.x（合并 PR #3）。

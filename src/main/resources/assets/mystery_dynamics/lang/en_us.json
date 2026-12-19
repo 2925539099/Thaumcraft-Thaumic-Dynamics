@@ -199,5 +199,9 @@
   "item.mystery_dynamics.pencil": "Pencil",
   "tc.research_name.PENCIL": "Pencil",
   "tc.research_text.PENCIL": "100% Natural",
-  "mystery_dynamics.research.pencil.text": "A pencil is a cheap consumable, but it can be made cheaper still.<BR><BR>By replacing graphite with treated charcoal, you get a pencil that will not last long.<BR><BR>Still, it is far handier than a quill, if only because it takes up so little room."
+  "mystery_dynamics.research.pencil.text": "A pencil is a cheap consumable, but it can be made cheaper still.<BR><BR>By replacing graphite with treated charcoal, you get a pencil that will not last long.<BR><BR>Still, it is far handier than a quill, if only because it takes up so little room.",
+  "item.mystery_dynamics.alchemical_brass_ingot": "Alchemical Brass Ingot",
+  "tc.research_name.ALCHEMICAL_BRASS": "Alchemical Brass Ingot",
+  "tc.research_text.ALCHEMICAL_BRASS": "An Old Friend Returns",
+  "mystery_dynamics.research.alchemical_brass.text": "Honestly, copper and zinc are hardly precious metals, yet they still cost far more than iron — especially when made by alchemy, which is dearer still than iron.<BR><BR>Now you can make brass through alchemy: all it takes is a single ingot of iron — or copper, or zinc, for that matter.<BR><BR>If it looks like brass and works like brass, then it is brass."
 }

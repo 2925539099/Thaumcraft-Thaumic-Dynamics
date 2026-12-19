@@ -1,0 +1,40 @@
+{
+  "key": "ALCHEMICAL_BRASS",
+  "order": 31,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 4,
+  "row": 3,
+  "complexity": 1,
+  "warp": 0,
+  "parents": [],
+  "parents_hidden": [],
+  "siblings": [],
+  "flags": [
+    "concealed"
+  ],
+  "text_pages": [
+    "mystery_dynamics.research.alchemical_brass.text"
+  ],
+  "item": "mystery_dynamics:alchemical_brass_ingot",
+  "aspects": [
+    {
+      "aspect": "metallum",
+      "amount": 3
+    },
+    {
+      "aspect": "permutatio",
+      "amount": 3
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.alchemical_brass.text",
+      "source": "mystery_dynamics.research.alchemical_brass.text"
+    },
+    {
+      "type": "CRUCIBLE",
+      "source": "ALCHEMICAL_BRASS"
+    }
+  ]
+}
