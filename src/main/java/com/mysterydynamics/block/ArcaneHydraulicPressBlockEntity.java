@@ -2,9 +2,14 @@ package com.mysterydynamics.block;
 
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.kinetics.mixer.CompactingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
-import com.mysterydynamics.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,9 +27,16 @@ import java.util.Optional;
 /**
  * 奥法液压机方块实体。
  *
- * <p>应力源：固定 32 RPM，容量 256 SU（每 RPM 8 SU）。工作对象是机器正下方的掉落物品：
- * 按机械动力冲压配方（PressingRecipe）整组结算，一次最多处理一整组（物品实体的整摞，上限 64），
- * 产物按整组数量产出。冲压节奏随自身转速变化，32 RPM 时 10 tick 一次。</p>
+ * <p>应力源：固定 32 RPM，容量 256 SU（每 RPM 8 SU）。冲压节奏随自身转速变化，32 RPM 时 10 tick 一次。</p>
+ *
+ * <p>工作对象（与机械动力动力冲压机一致的四类，按优先级依次尝试）：</p>
+ * <ol>
+ *   <li>工作盆（正下方是 {@link BasinBlockEntity}）：压块配方（{@code create:compacting}），经
+ *       {@link BasinRecipe#match} / {@link BasinRecipe#apply} 结算，含流体；</li>
+ *   <li>置物台（正下方是 {@link DepotBlockEntity}）：台上物品的冲压配方，整摞一次结算；</li>
+ *   <li>传送带（正下方是 {@link BeltBlockEntity}）：带上物品的冲压配方，整摞一次结算；</li>
+ *   <li>掉落物：机器正下方地上的 {@link ItemEntity}，冲压配方整摞结算。</li>
+ * </ol>
  */
 public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntity {
 
@@ -128,6 +140,8 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         return 3.0F * Math.abs((float) Math.cos(Math.PI * phase));
     }
 
+    // ------------------------------------------------------------------ 工作探测
+
     private AABB belowArea() {
         return new AABB(worldPosition.getX() + 0.02, worldPosition.getY() - 1.05, worldPosition.getZ() + 0.02,
                 worldPosition.getX() + 0.98, worldPosition.getY() - 0.1, worldPosition.getZ() + 0.98);
@@ -137,13 +151,43 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         return level.getEntitiesOfClass(ItemEntity.class, belowArea(), e -> e.isAlive() && !e.getItem().isEmpty());
     }
 
+    @SuppressWarnings("unchecked")
     private Optional<RecipeHolder<PressingRecipe>> recipeFor(ItemStack stack) {
-        @SuppressWarnings("unchecked")
         RecipeType<PressingRecipe> type = (RecipeType<PressingRecipe>) (RecipeType<?>) AllRecipeTypes.PRESSING.getType();
         return level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(stack), level);
     }
 
+    @SuppressWarnings("unchecked")
+    private Optional<CompactingRecipe> compactingFor(BasinBlockEntity basin) {
+        if (basin.isEmpty()) {
+            return Optional.empty();
+        }
+        RecipeType<CompactingRecipe> type = (RecipeType<CompactingRecipe>) (RecipeType<?>) AllRecipeTypes.COMPACTING.getType();
+        for (RecipeHolder<CompactingRecipe> holder : level.getRecipeManager().getAllRecipesFor(type)) {
+            if (BasinRecipe.match(basin, holder.value())) {
+                return Optional.of(holder.value());
+            }
+        }
+        return Optional.empty();
+    }
+
     private boolean hasWork() {
+        if (level.getBlockEntity(worldPosition.below()) instanceof BasinBlockEntity basin) {
+            return compactingFor(basin).isPresent();
+        }
+        if (level.getBlockEntity(worldPosition.below()) instanceof DepotBlockEntity depot) {
+            ItemStack held = depot.getHeldItem();
+            if (!held.isEmpty() && recipeFor(held).isPresent()) {
+                return true;
+            }
+        }
+        if (level.getBlockEntity(worldPosition.below()) instanceof BeltBlockEntity belt) {
+            for (TransportedItemStack tis : belt.getInventory().getTransportedItems()) {
+                if (!tis.stack.isEmpty() && recipeFor(tis.stack).isPresent()) {
+                    return true;
+                }
+            }
+        }
         for (ItemEntity entity : itemsBelow()) {
             if (recipeFor(entity.getItem()).isPresent()) {
                 return true;
@@ -152,15 +196,77 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         return false;
     }
 
+    // ------------------------------------------------------------------ 执行
+
     private void doPress() {
+        BlockPos below = worldPosition.below();
+
+        // 1) 工作盆压块
+        if (level.getBlockEntity(below) instanceof BasinBlockEntity basin) {
+            Optional<CompactingRecipe> recipe = compactingFor(basin);
+            if (recipe.isPresent()) {
+                if (BasinRecipe.apply(basin, recipe.get())) {
+                    basin.inputTank.sendDataImmediately();
+                    basin.notifyChangeOfContents();
+                }
+            }
+        }
+
+        // 2) 置物台
+        if (level.getBlockEntity(below) instanceof DepotBlockEntity depot) {
+            ItemStack held = depot.getHeldItem();
+            if (!held.isEmpty()) {
+                Optional<RecipeHolder<PressingRecipe>> recipe = recipeFor(held);
+                if (recipe.isPresent()) {
+                    List<ItemStack> outputs = RecipeApplier.applyRecipeOn(level, held, recipe.get().value(), true);
+                    depot.setHeldItem(outputs.isEmpty() ? ItemStack.EMPTY : outputs.get(0));
+                    spawnExtra(outputs, 1, below);
+                }
+            }
+        }
+
+        // 3) 传送带
+        if (level.getBlockEntity(below) instanceof BeltBlockEntity belt) {
+            boolean changed = false;
+            for (TransportedItemStack tis : belt.getInventory().getTransportedItems()) {
+                if (tis.stack.isEmpty()) {
+                    continue;
+                }
+                Optional<RecipeHolder<PressingRecipe>> recipe = recipeFor(tis.stack);
+                if (recipe.isEmpty()) {
+                    continue;
+                }
+                List<ItemStack> outputs = RecipeApplier.applyRecipeOn(level, tis.stack, recipe.get().value(), true);
+                tis.stack = outputs.isEmpty() ? ItemStack.EMPTY : outputs.get(0);
+                spawnExtra(outputs, 1, below);
+                changed = true;
+            }
+            if (changed) {
+                belt.setChanged();
+                belt.sendData();
+            }
+        }
+
+        // 4) 地上的掉落物
         for (ItemEntity entity : itemsBelow()) {
             ItemStack stack = entity.getItem();
             Optional<RecipeHolder<PressingRecipe>> recipe = recipeFor(stack);
             if (recipe.isEmpty()) {
                 continue;
             }
-            // 整组结算：整摞（≤64）一起换成产出，数量按配方倍率相乘
             RecipeApplier.applyRecipeOn(entity, recipe.get().value(), true);
+        }
+    }
+
+    private void spawnExtra(List<ItemStack> outputs, int from, BlockPos pos) {
+        for (int i = from; i < outputs.size(); i++) {
+            ItemStack extra = outputs.get(i);
+            if (extra.isEmpty()) {
+                continue;
+            }
+            ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, extra.copy());
+            entity.setDefaultPickUpDelay();
+            level.addFreshEntity(entity);
         }
     }
 
