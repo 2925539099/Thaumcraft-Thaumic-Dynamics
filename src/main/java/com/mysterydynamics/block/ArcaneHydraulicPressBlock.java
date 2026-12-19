@@ -21,7 +21,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements IBE<ArcaneHydraulicPressBlockEntity>, IWrenchable {
 
-    /** 两格高碰撞/轮廓箱：从方块底部一直到上方第二格顶。 */
+    /** 上半格（y=16~32 的立方体部分）。 */
+    private static final VoxelShape UPPER = Shapes.box(0.0D, 1.0D, 0.0D, 1.0D, 2.0D, 1.0D);
+    /** 下半：与机械动力机械冲压机一致的轮廓/碰撞形状。 */
+    private static final VoxelShape LOWER_OUTLINE = Shapes.or(com.simibubi.create.AllShapes.MECHANICAL_PROCESSOR_SHAPE, UPPER);
+    private static final VoxelShape LOWER_PLAYER = Shapes.or(com.simibubi.create.AllShapes.CASING_14PX.get(Direction.DOWN), UPPER);
+    /** 两格高总轮廓（供扳手旋转等使用）。 */
     private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 2.0D, 1.0D);
 
     public ArcaneHydraulicPressBlock(Properties properties) {
@@ -30,12 +35,14 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext ecc
+                && ecc.getEntity() instanceof net.minecraft.world.entity.player.Player
+                ? LOWER_PLAYER : LOWER_OUTLINE;
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return getShape(state, level, pos, context);
     }
 
     @Override

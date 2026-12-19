@@ -1,14 +1,14 @@
 {
   "textures": {
-    "axis": "mystery_dynamics:block/arcane_hydraulic_press/axis.png",
-    "axis_top": "mystery_dynamics:block/arcane_hydraulic_press/axis_top.png",
-    "arcane_metal": "mystery_dynamics:block/arcane_hydraulic_press/arcane_metal.png",
-    "workbench_top": "mystery_dynamics:block/arcane_hydraulic_press/workbench_top.png",
-    "frame": "mystery_dynamics:block/arcane_hydraulic_press/frame.png",
-    "bottom": "mystery_dynamics:block/arcane_hydraulic_press/bottom.png",
-    "planks_dark": "mystery_dynamics:block/arcane_hydraulic_press/planks_dark.png",
-    "planks": "mystery_dynamics:block/arcane_hydraulic_press/planks.png",
-    "core_side": "mystery_dynamics:block/arcane_hydraulic_press/core_side.png"
+    "axis": "mystery_dynamics:block/arcane_hydraulic_press/axis",
+    "axis_top": "mystery_dynamics:block/arcane_hydraulic_press/axis_top",
+    "arcane_metal": "mystery_dynamics:block/arcane_hydraulic_press/arcane_metal",
+    "workbench_top": "mystery_dynamics:block/arcane_hydraulic_press/workbench_top",
+    "frame": "mystery_dynamics:block/arcane_hydraulic_press/frame",
+    "bottom": "mystery_dynamics:block/arcane_hydraulic_press/bottom",
+    "planks_dark": "mystery_dynamics:block/arcane_hydraulic_press/planks_dark",
+    "planks": "mystery_dynamics:block/arcane_hydraulic_press/planks",
+    "core_side": "mystery_dynamics:block/arcane_hydraulic_press/core_side"
   },
   "elements": [
     {
