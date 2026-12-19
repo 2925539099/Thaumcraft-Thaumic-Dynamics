@@ -23,9 +23,9 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
 
     /** 上半格（y=16~32 的立方体部分）。 */
     private static final VoxelShape UPPER = Shapes.box(0.0D, 1.0D, 0.0D, 1.0D, 2.0D, 1.0D);
-    /** 下半：与机械动力机械冲压机一致的轮廓/碰撞形状（上半格由独立的方块负责碰撞）。 */
-    private static final VoxelShape LOWER_OUTLINE = com.simibubi.create.AllShapes.MECHANICAL_PROCESSOR_SHAPE;
-    private static final VoxelShape LOWER_PLAYER = com.simibubi.create.AllShapes.CASING_14PX.get(Direction.DOWN);
+    /** 下半：与机械动力机械冲压机一致的轮廓/碰撞形状（并上上半格）。 */
+    private static final VoxelShape LOWER_OUTLINE = Shapes.or(com.simibubi.create.AllShapes.MECHANICAL_PROCESSOR_SHAPE, UPPER);
+    private static final VoxelShape LOWER_PLAYER = Shapes.or(com.simibubi.create.AllShapes.CASING_14PX.get(Direction.DOWN), UPPER);
     /** 两格高总轮廓（供扳手旋转等使用）。 */
     private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 2.0D, 1.0D);
 
@@ -52,7 +52,8 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return face == state.getValue(HORIZONTAL_FACING);
+        // 两侧都伸出传动轴（沿朝向轴的两个方向）
+        return face.getAxis() == state.getValue(HORIZONTAL_FACING).getAxis();
     }
 
     @Override
@@ -70,6 +71,9 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide && level.getBlockState(pos.above()).isAir()) {
             level.setBlock(pos.above(), com.mysterydynamics.ModBlocks.ARCANE_HYDRAULIC_PRESS_TOP.get().defaultBlockState(), 3);
+        }
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArcaneHydraulicPressBlockEntity press) {
+            press.markPlaced();
         }
     }
 

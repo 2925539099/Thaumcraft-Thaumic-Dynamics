@@ -3,6 +3,9 @@ package com.mysterydynamics.block;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
@@ -63,6 +66,8 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
     private int entityScanCooldown = 10;
     /** 扳手翻转后的转向（与红石发动机同一套约定）。 */
     private boolean reversed;
+    /** 由 Block#setPlacedBy 标记：下一次 initialize 时按相邻传动对齐转向。 */
+    private boolean pendingPlacementAlign;
     /** 待播放粒子用的物品快照（随客户端包下发后清空）。 */
     public final List<ItemStack> particleItems = new ArrayList<>();
 
@@ -123,8 +128,58 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
     @Override
     public void initialize() {
         super.initialize();
-        if (!hasSource() || getGeneratedSpeed() > getTheoreticalSpeed()) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        // 只有刚放下（需要对齐）或还没接入网络时才重算转速；区块重载由 Create 从 NBT 恢复
+        if (pendingPlacementAlign) {
+            pendingPlacementAlign = false;
+            alignToConnection();
             updateGeneratedRotation();
+        } else if (!hasNetwork()) {
+            updateGeneratedRotation();
+        }
+    }
+
+    /** 由方块 setPlacedBy 调用。 */
+    public void markPlaced() {
+        pendingPlacementAlign = true;
+    }
+
+    /**
+     * 放置对齐（与傀儡动力系统 GolemPowerBlockEntity#alignToConnection 相同）：
+     * 顺着本机旋转轴找两侧真正接上轴的传动方块，邻居正在反转（速度为负）则跟随反转，为正则保持正向。
+     */
+    public void alignToConnection() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        Direction.Axis axis = ((IRotate) getBlockState().getBlock()).getRotationAxis(getBlockState());
+        for (Direction dir : Direction.values()) {
+            if (dir.getAxis() != axis) {
+                continue;
+            }
+            BlockEntity neighbour = level.getBlockEntity(worldPosition.relative(dir));
+            if (!(neighbour instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity kinetic)) {
+                continue;
+            }
+            BlockState own = getBlockState();
+            BlockState other = neighbour.getBlockState();
+            if (!((IRotate) own.getBlock()).hasShaftTowards(level, worldPosition, own, dir)
+                    || !(other.getBlock() instanceof IRotate otherRotate)
+                    || !otherRotate.hasShaftTowards(level, neighbour.getBlockPos(), other, dir.getOpposite())) {
+                continue;
+            }
+            float speed = kinetic.getTheoreticalSpeed();
+            if (speed < 0) {
+                reversed = true;
+                setChanged();
+                sendData();
+                return;
+            }
+            if (speed > 0) {
+                return;
+            }
         }
     }
 
@@ -192,13 +247,6 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         super.tick();
         if (level == null) {
             return;
-        }
-        if (!level.isClientSide) {
-            // 自愈：老存档里只有下半的机器补上真正的上半格方块
-            BlockPos up = worldPosition.above();
-            if (level.getBlockState(up).isAir()) {
-                level.setBlock(up, com.mysterydynamics.ModBlocks.ARCANE_HYDRAULIC_PRESS_TOP.get().defaultBlockState(), 3);
-            }
         }
         float speed = Math.abs(getSpeed());
         if (running) {

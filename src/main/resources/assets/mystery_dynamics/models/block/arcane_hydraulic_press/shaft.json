@@ -8,7 +8,8 @@
     "bottom": "mystery_dynamics:block/arcane_hydraulic_press/bottom",
     "planks_dark": "mystery_dynamics:block/arcane_hydraulic_press/planks_dark",
     "planks": "mystery_dynamics:block/arcane_hydraulic_press/planks",
-    "core_side": "mystery_dynamics:block/arcane_hydraulic_press/core_side"
+    "core_side": "mystery_dynamics:block/arcane_hydraulic_press/core_side",
+    "particle": "mystery_dynamics:block/arcane_hydraulic_press/arcane_metal"
   },
   "elements": [
     {
