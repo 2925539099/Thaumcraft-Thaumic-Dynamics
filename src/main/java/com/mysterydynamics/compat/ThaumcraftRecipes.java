@@ -35,6 +35,8 @@ public final class ThaumcraftRecipes {
     }
 
     public static void register() {
+        // 先登记全部物品的源质含量
+        ItemAspects.register();
         ItemStack frame = new ItemStack(ModBlocks.GOLEM_POWER_FRAME.get());
         ItemStack thaumium = stack("thaumcraft", "thaumium_ingot");
         ItemStack cogwheel = stack("create", "cogwheel");
@@ -254,6 +256,22 @@ public final class ThaumcraftRecipes {
                 'C', cogwheel,
                 'D', stack("create", "mechanical_press"),
                 'E', thaumiumBlock);
+
+        // 奥法冲压机（方块：奥法液压机）：奥术工作台，六种原生要素各 60 点，绑定研究 ARCANE_HYDRAULIC_PRESS
+        // 皮革     / 水桶    / 海带
+        // 奥法机械构材 / 神秘冲压机 / 奥法机械构材
+        // 空       / 神秘块   / 空
+        arcane(
+                "ARCANE_HYDRAULIC_PRESS",
+                new ItemStack(ModBlocks.ARCANE_HYDRAULIC_PRESS.get()),
+                sixPrimal(60),
+                "LWK", "APA", " B ",
+                'L', new ItemStack(Items.LEATHER),
+                'W', new ItemStack(Items.WATER_BUCKET),
+                'K', new ItemStack(Items.KELP),
+                'A', new ItemStack(ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get()),
+                'P', new ItemStack(ModBlocks.MYSTIC_PRESS.get()),
+                'B', thaumiumBlock);
 
         // 动力系统改良：奥法涡轮机
         // 神秘锭 / 鼓风机 / 神秘锭

@@ -213,5 +213,5 @@
   "mystery_dynamics.research.mystic_press.thanks": "感谢洛卡教授提供的材质",
   "tc.research_name.ARCANE_HYDRAULIC_PRESS": "奥法冲压机",
   "tc.research_text.ARCANE_HYDRAULIC_PRESS": "前沿的技术，极致堆料，由此而生的是........",
-  "mystery_dynamics.research.arcane_hydraulic_press.text": "面对日益增长的钣金加工需求，你决定全面改进冲压机。<BR><BR>在利用液压技术对冲压机进行改造后，你得到了这个强力的设备。<BR><BR>得益于先进的液压技术，现在它可以一次性处理一整组的材料，并且在经过加装组件后，它不光不消耗应力，反而可以输出一定的应力。<BR><BR>~~塞了一个小傀儡来驱动~~"
+  "mystery_dynamics.research.arcane_hydraulic_press.text": "面对日益增长的钣金加工需求，你决定全面改进冲压机。<BR><BR>在利用液压技术对冲压机进行改造后，你得到了这个强力的设备。<BR><BR>得益于先进的液压技术，现在它可以一次性处理一整组的材料，并且在经过加装组件后，它不光不消耗应力，反而可以输出一定的应力。<BR><BR>§m塞了一个小傀儡来驱动§r"
 }
