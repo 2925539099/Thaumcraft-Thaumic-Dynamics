@@ -30,6 +30,15 @@ public class ArcaneHydraulicPressRenderer implements BlockEntityRenderer<ArcaneH
         base.light(light).overlay(overlay).renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
         // 原版 PressRenderer：收回位置为 0，下压时向下平移 renderedHeadOffset * mode.headOffset 格
         float offset = be.getRenderedHeadOffset(partialTicks) * be.mode.headOffset;
+        // 传动轴：绕自身轴线（模型局部 Z）按转速旋转
+        float angle = (be.getLevel() == null ? 0.0F : (be.getLevel().getGameTime() + partialTicks) * be.getSpeed() * 0.3F);
+        ms.pushPose();
+        ms.translate(0.5D, 0.5D, 0.5D);
+        ms.mulPose(Axis.ZP.rotationDegrees(angle));
+        ms.translate(-0.5D, -0.5D, -0.5D);
+        CachedBuffers.partial(ArcaneHydraulicPressModels.SHAFT, be.getBlockState()).light(light).overlay(overlay)
+                .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+        ms.popPose();
         ms.translate(0.0D, -offset, 0.0D);
         SuperByteBuffer head = CachedBuffers.partial(ArcaneHydraulicPressModels.HEAD, be.getBlockState());
         head.light(light).overlay(overlay).renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));

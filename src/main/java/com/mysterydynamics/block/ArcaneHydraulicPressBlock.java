@@ -65,6 +65,27 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
     }
 
     @Override
+    public void setPlacedBy(net.minecraft.world.level.Level level, BlockPos pos, BlockState state,
+                            net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && level.getBlockState(pos.above()).isAir()) {
+            level.setBlock(pos.above(), com.mysterydynamics.ModBlocks.ARCANE_HYDRAULIC_PRESS_TOP.get().defaultBlockState(), 3);
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                            BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+            BlockPos up = pos.above();
+            if (level.getBlockState(up).is(com.mysterydynamics.ModBlocks.ARCANE_HYDRAULIC_PRESS_TOP.get())) {
+                level.removeBlock(up, false);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
     public RenderShape getRenderShape(BlockState state) {
         // 模型交给 ArcaneHydraulicPressRenderer 画（基座 + 可动冲头）
         return RenderShape.ENTITYBLOCK_ANIMATED;

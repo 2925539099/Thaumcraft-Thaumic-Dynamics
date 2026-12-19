@@ -1,6 +1,7 @@
 package com.mysterydynamics;
 
 import com.mysterydynamics.block.ArcaneHydraulicPressBlock;
+import com.mysterydynamics.block.ArcaneHydraulicPressTopBlock;
 import com.mysterydynamics.block.ArcaneTurbineBlock;
 import com.mysterydynamics.block.GolemPowerBlock;
 import com.mysterydynamics.block.GolemPowerFrameBlock;
@@ -75,6 +76,15 @@ public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBloc
     /** 奥法液压机：两格高，自带 32 RPM / 256 SU，批量冲压。 */
     public static final DeferredBlock<ArcaneHydraulicPressBlock> ARCANE_HYDRAULIC_PRESS = BLOCKS.register(
             "arcane_hydraulic_press", () -> new ArcaneHydraulicPressBlock(
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                            .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                            .strength(3.5F)
+                            .sound(net.minecraft.world.level.block.SoundType.METAL)
+                            .noOcclusion()));
+
+    /** 奥法液压机上半格：真实方块，满格碰撞箱，不可见。 */
+    public static final DeferredBlock<ArcaneHydraulicPressTopBlock> ARCANE_HYDRAULIC_PRESS_TOP = BLOCKS.register(
+            "arcane_hydraulic_press_top", () -> new ArcaneHydraulicPressTopBlock(
                     net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                             .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                             .strength(3.5F)

@@ -12,6 +12,9 @@ public final class ArcaneHydraulicPressModels {
     public static final PartialModel HEAD = PartialModel.of(
             ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "block/arcane_hydraulic_press/head"));
 
+    public static final PartialModel SHAFT = PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "block/arcane_hydraulic_press/shaft"));
+
     private ArcaneHydraulicPressModels() {
     }
 

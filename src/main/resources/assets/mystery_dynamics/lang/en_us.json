@@ -203,5 +203,7 @@
   "item.mystery_dynamics.alchemical_brass_ingot": "Alchemical Brass Ingot",
   "tc.research_name.ALCHEMICAL_BRASS": "Alchemical Brass Ingot",
   "tc.research_text.ALCHEMICAL_BRASS": "An Old Friend Returns",
-  "mystery_dynamics.research.alchemical_brass.text": "Honestly, copper and zinc are hardly precious metals, yet they still cost far more than iron — especially when made by alchemy, which is dearer still than iron.<BR><BR>Now you can make brass through alchemy: all it takes is a single ingot of iron — or copper, or zinc, for that matter.<BR><BR>If it looks like brass and works like brass, then it is brass."
+  "mystery_dynamics.research.alchemical_brass.text": "Honestly, copper and zinc are hardly precious metals, yet they still cost far more than iron — especially when made by alchemy, which is dearer still than iron.<BR><BR>Now you can make brass through alchemy: all it takes is a single ingot of iron — or copper, or zinc, for that matter.<BR><BR>If it looks like brass and works like brass, then it is brass.",
+  "block.mystery_dynamics.arcane_hydraulic_press": "Arcane Hydraulic Press",
+  "block.mystery_dynamics.arcane_hydraulic_press_top": "Arcane Hydraulic Press"
 }
