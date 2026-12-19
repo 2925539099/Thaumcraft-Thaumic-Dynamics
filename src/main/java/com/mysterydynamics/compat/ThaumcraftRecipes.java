@@ -258,7 +258,7 @@ public final class ThaumcraftRecipes {
                 'E', thaumiumBlock);
 
         // 奥法冲压机（方块：奥法液压机）：奥术工作台，六种原生要素各 60 点，绑定研究 ARCANE_HYDRAULIC_PRESS
-        // 皮革     / 水桶    / 海带
+        // 皮革     / 水桶    / 干海带
         // 奥法机械构材 / 神秘冲压机 / 奥法机械构材
         // 空       / 神秘块   / 空
         arcane(
@@ -268,7 +268,7 @@ public final class ThaumcraftRecipes {
                 "LWK", "APA", " B ",
                 'L', new ItemStack(Items.LEATHER),
                 'W', new ItemStack(Items.WATER_BUCKET),
-                'K', new ItemStack(Items.KELP),
+                'K', new ItemStack(Items.DRIED_KELP),
                 'A', new ItemStack(ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get()),
                 'P', new ItemStack(ModBlocks.MYSTIC_PRESS.get()),
                 'B', thaumiumBlock);
