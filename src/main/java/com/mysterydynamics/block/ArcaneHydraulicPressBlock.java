@@ -23,9 +23,9 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
 
     /** 上半格（y=16~32 的立方体部分）。 */
     private static final VoxelShape UPPER = Shapes.box(0.0D, 1.0D, 0.0D, 1.0D, 2.0D, 1.0D);
-    /** 下半：与机械动力机械冲压机一致的轮廓/碰撞形状。 */
-    private static final VoxelShape LOWER_OUTLINE = Shapes.or(com.simibubi.create.AllShapes.MECHANICAL_PROCESSOR_SHAPE, UPPER);
-    private static final VoxelShape LOWER_PLAYER = Shapes.or(com.simibubi.create.AllShapes.CASING_14PX.get(Direction.DOWN), UPPER);
+    /** 下半：与机械动力机械冲压机一致的轮廓/碰撞形状（上半格由独立的方块负责碰撞）。 */
+    private static final VoxelShape LOWER_OUTLINE = com.simibubi.create.AllShapes.MECHANICAL_PROCESSOR_SHAPE;
+    private static final VoxelShape LOWER_PLAYER = com.simibubi.create.AllShapes.CASING_14PX.get(Direction.DOWN);
     /** 两格高总轮廓（供扳手旋转等使用）。 */
     private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 2.0D, 1.0D);
 
@@ -83,6 +83,39 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResult onWrenched(BlockState state, net.minecraft.world.item.context.UseOnContext context) {
+        Direction face = context.getClickedFace();
+        net.minecraft.world.level.Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+
+        if (face.getAxis() == Direction.Axis.Y) {
+            BlockState rotated = getRotatedBlockState(state, face);
+            if (!rotated.canSurvive(level, pos)) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            com.simibubi.create.content.kinetics.base.KineticBlockEntity.switchToBlockState(level, pos, updateAfterWrenched(rotated, context));
+            if (level.getBlockState(pos) != state) {
+                IWrenchable.playRotateSound(level, pos);
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArcaneHydraulicPressBlockEntity press) {
+            boolean toggled = press.toggleDirection();
+            if (context.getPlayer() != null) {
+                String key = !toggled ? "mystery_dynamics.direction.blocked_other_generator"
+                        : press.isReversed() ? "mystery_dynamics.direction.ccw"
+                        : "mystery_dynamics.direction.cw";
+                context.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable(key), true);
+            }
+            if (toggled) {
+                IWrenchable.playRotateSound(level, pos);
+            }
+        }
+        return net.minecraft.world.InteractionResult.SUCCESS;
     }
 
     @Override

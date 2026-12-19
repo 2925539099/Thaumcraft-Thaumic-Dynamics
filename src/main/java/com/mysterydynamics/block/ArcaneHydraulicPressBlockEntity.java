@@ -61,6 +61,8 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
     public boolean finished;
     public Mode mode = Mode.WORLD;
     private int entityScanCooldown = 10;
+    /** 扳手翻转后的转向（与红石发动机同一套约定）。 */
+    private boolean reversed;
     /** 待播放粒子用的物品快照（随客户端包下发后清空）。 */
     public final List<ItemStack> particleItems = new ArrayList<>();
 
@@ -72,7 +74,43 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
 
     @Override
     public float getGeneratedSpeed() {
-        return convertToDirection(RPM, getBlockState().getValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING));
+        float rpm = reversed ? -RPM : RPM;
+        return convertToDirection(rpm, getBlockState().getValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING));
+    }
+
+    public boolean isReversed() {
+        return reversed;
+    }
+
+    /** 网络里是否还有其它正在输出的动力源（有则拒绝翻转，避免互相打架）。 */
+    private boolean hasOtherGenerator() {
+        if (!hasNetwork()) {
+            return false;
+        }
+        for (com.simibubi.create.content.kinetics.base.KineticBlockEntity member : getOrCreateNetwork().members.keySet()) {
+            if (member instanceof GeneratingKineticBlockEntity generator
+                    && !(member instanceof ArcaneHydraulicPressBlockEntity)
+                    && generator.getGeneratedSpeed() != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 扳手翻转转向：反转自身输出并让整张传动网重算（客户端只翻本地字段）。 */
+    public boolean toggleDirection() {
+        if (level == null || level.isClientSide) {
+            reversed = !reversed;
+            return true;
+        }
+        if (hasOtherGenerator()) {
+            return false;
+        }
+        reversed = !reversed;
+        setChanged();
+        sendData();
+        updateGeneratedRotation();
+        return true;
     }
 
     @Override
@@ -154,6 +192,13 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         super.tick();
         if (level == null) {
             return;
+        }
+        if (!level.isClientSide) {
+            // 自愈：老存档里只有下半的机器补上真正的上半格方块
+            BlockPos up = worldPosition.above();
+            if (level.getBlockState(up).isAir()) {
+                level.setBlock(up, com.mysterydynamics.ModBlocks.ARCANE_HYDRAULIC_PRESS_TOP.get().defaultBlockState(), 3);
+            }
         }
         float speed = Math.abs(getSpeed());
         if (running) {
@@ -430,6 +475,7 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         tag.putInt("Mode", mode.ordinal());
         tag.putBoolean("Finished", finished);
         tag.putInt("Ticks", runningTicks);
+        tag.putBoolean("Reversed", reversed);
         if (clientPacket) {
             ListTag list = new ListTag();
             for (ItemStack stack : particleItems) {
@@ -448,6 +494,7 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
         mode = Mode.values()[Math.floorMod(m, Mode.values().length)];
         finished = tag.getBoolean("Finished");
         prevRunningTicks = runningTicks = tag.getInt("Ticks");
+        reversed = tag.getBoolean("Reversed");
         if (clientPacket) {
             for (Tag element : tag.getList("ParticleItems", Tag.TAG_COMPOUND)) {
                 particleItems.add(ItemStack.parseOptional(registries, (CompoundTag) element));
