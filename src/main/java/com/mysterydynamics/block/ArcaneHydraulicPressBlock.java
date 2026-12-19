@@ -62,6 +62,12 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
         if (!context.getLevel().getBlockState(context.getClickedPos().above()).canBeReplaced(context)) {
             return null;
         }
+        // 和傀儡动力系统/红石发动机一致：旁边已有可对接的传动时，让旋转轴先对准它；潜行放置或没有邻居时按玩家朝向
+        Direction preferred = getPreferredHorizontalFacing(context);
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        if (preferred != null && !sneaking) {
+            return defaultBlockState().setValue(HORIZONTAL_FACING, preferred);
+        }
         return defaultBlockState().setValue(HORIZONTAL_FACING, context.getHorizontalDirection());
     }
 

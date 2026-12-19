@@ -79,8 +79,9 @@ public class ArcaneHydraulicPressBlockEntity extends GeneratingKineticBlockEntit
 
     @Override
     public float getGeneratedSpeed() {
-        float rpm = reversed ? -RPM : RPM;
-        return convertToDirection(rpm, getBlockState().getValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING));
+        // 与傀儡动力系统一致：输出转速直接取 ±RPM（正为轴正向，反转为负），不随朝向翻符号，
+        // 这样放置时 alignToConnection 才能用邻居转速的符号正确对齐，不会在接入网络时冲突被弹掉。
+        return reversed ? -RPM : RPM;
     }
 
     public boolean isReversed() {
