@@ -244,6 +244,13 @@ public class MysteryDynamics {
             // 神秘冲压机：耗应力设备，冲击 16.0 SU/RPM（动力冲压机 8.0 的两倍）
             BlockStressValues.IMPACTS.register(MYSTIC_PRESS.get(),
                     () -> (double) com.mysterydynamics.block.MysticPressBlockEntity.STRESS_IMPACT);
+            // 物品提示套用 Create 的动能统计：神秘冲压机显示「应力影响 16x RPM」，奥法液压机显示「应力量 8x RPM -> 256su」
+            com.simibubi.create.foundation.item.TooltipModifier.REGISTRY.register(
+                    MYSTIC_PRESS_ITEM.get(),
+                    new com.simibubi.create.foundation.item.KineticStats(MYSTIC_PRESS.get()));
+            com.simibubi.create.foundation.item.TooltipModifier.REGISTRY.register(
+                    ARCANE_HYDRAULIC_PRESS_ITEM.get(),
+                    new com.simibubi.create.foundation.item.KineticStats(ARCANE_HYDRAULIC_PRESS.get()));
             for (Block block : List.<Block>of(ARCANE_TURBINE.get(),
                     INFERNAL_BOILER.get(), INFERNAL_BOILER_FACE.get(),
                     INFERNAL_BOILER_CASING.get(), INFERNAL_BOILER_SHELL.get(),
