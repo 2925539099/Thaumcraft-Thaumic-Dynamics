@@ -3,6 +3,7 @@ package com.mysterydynamics.block;
 import com.mysterydynamics.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -18,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 奥法液压机：两格高，外形仿机械动力动力冲压机；自带 32 RPM 运转并输出 256 SU，不消耗应力。
  */
-public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements IBE<ArcaneHydraulicPressBlockEntity> {
+public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements IBE<ArcaneHydraulicPressBlockEntity>, IWrenchable {
 
     /** 两格高碰撞/轮廓箱：从方块底部一直到上方第二格顶。 */
     private static final VoxelShape SHAPE = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 2.0D, 1.0D);
@@ -49,6 +50,10 @@ public class ArcaneHydraulicPressBlock extends HorizontalKineticBlock implements
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        // 两格高：上方那一格必须可替换
+        if (!context.getLevel().getBlockState(context.getClickedPos().above()).canBeReplaced(context)) {
+            return null;
+        }
         return defaultBlockState().setValue(HORIZONTAL_FACING, context.getHorizontalDirection());
     }
 
