@@ -1,5 +1,26 @@
 # 更新日志
 
+## [0.9.8.3] - 2026-12-19
+
+适配神秘时代本体 0.7.1。
+
+### 修正
+
+- `LegacyNetworkEffects` 在本体 0.7.1 已删除：`InfusionAltarStructureMixin` 的 `blockSparkle(...)` 与
+  `MatrixHubEssentiaMixin` 的 `essentiaSource(...)` 改用改名后的 `thaumcraft.common.network.Tc4NetworkEffects`，
+  签名一致。此前该 mixin 会因 `ClassNotFoundException` 在模组构造阶段直接崩溃。
+
+### 兼容复核（本体 0.7.1）
+
+- 编译基线换成 `thaumcraft-0.7.1.jar`，全量编译通过。
+- mixin 目标复核：`tryForm/matches/form`、`validLocation`、`craftingStart`、`craftCycle`、
+  `addInstabilityEssentia`、`drainEssentia`、`tickServer`、`computeSymmetry`、`consumeInk`、
+  `ToolSlot.getMaxStackSize`、`FortressArmorItem` 全部仍在。
+- 字节码级注入点：`tickServer` 的 `Math.max`（带 `countDelay`）、`craftCycle` / `addInstabilityEssentia` 的
+  `Math.min`、`craftingStart` 的 `IEventBus.post` + `InfusionEvent$Start` 均存在。
+- 坩埚配方格式未变（`thaumcraft:crucible`，56 条本体配方同格式），炼金黄铜锭三条配方无需改动。
+
+
 ## [0.9.8.2] - 2026-12-19
 
 炼金黄铜锭。

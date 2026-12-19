@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
 import thaumcraft.common.essentia.EssentiaHandler;
-import thaumcraft.common.network.LegacyNetworkEffects;
+import thaumcraft.common.network.Tc4NetworkEffects;
 
 /**
  * 矩阵枢纽的注魔源质汲取逻辑（只对矩阵枢纽生效）。
@@ -64,7 +64,7 @@ public abstract class MatrixHubEssentiaMixin {
             mysterydynamics$lastPillarSupplyTick = level.getGameTime();
             // 动画：源质从矩阵枢纽底部析出、灌注到底座上的物品
             // （essentiaSource(level, 终点=消费者, 起点=源, 颜色)，与 EssentiaHandler 内的调用顺序一致）
-            LegacyNetworkEffects.essentiaSource(level, matrixPos.below(2), matrixPos.below(1), aspect.color());
+            Tc4NetworkEffects.essentiaSource(level, matrixPos.below(2), matrixPos.below(1), aspect.color());
             cir.setReturnValue(true);
             return;
         }

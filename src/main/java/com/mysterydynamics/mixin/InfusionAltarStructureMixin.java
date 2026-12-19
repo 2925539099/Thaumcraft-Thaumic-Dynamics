@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import thaumcraft.common.blockentities.InfusionMatrixBlockEntity;
 import thaumcraft.common.blockentities.PedestalBlockEntity;
 import thaumcraft.common.blocks.InfusionAltarStructure;
-import thaumcraft.common.network.LegacyNetworkEffects;
+import thaumcraft.common.network.Tc4NetworkEffects;
 import thaumcraft.common.registry.TCBlocks;
 import thaumcraft.common.research.TCResearchManager;
 
@@ -206,7 +206,7 @@ public abstract class InfusionAltarStructureMixin {
      *                粒子贴图一定存在；这里不能传注魔柱本身（obj 模型 / 不可见模型）。
      */
     private static void mysterydynamics$formationEffect(ServerLevel level, BlockPos pos, int stateId) {
-        LegacyNetworkEffects.blockSparkle(level, pos, 11960575, 2);
+        Tc4NetworkEffects.blockSparkle(level, pos, 11960575, 2);
         level.levelEvent(2001, pos, stateId);
     }
 }
