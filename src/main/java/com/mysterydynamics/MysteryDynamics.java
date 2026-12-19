@@ -91,7 +91,7 @@ public class MysteryDynamics {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.mystery_dynamics"))
-                    .icon(() -> new ItemStack(MYSTERY_ITEM.get()))
+                    .icon(() -> new ItemStack(REVEALING_ENGINEER_GOGGLES.get()))
                     .displayItems((params, output) -> {
                         GENERATORS.forEach(block -> output.accept(block.get()));
                         output.accept(GOLEM_POWER_FRAME.get());
