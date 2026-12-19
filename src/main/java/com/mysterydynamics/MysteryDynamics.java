@@ -106,6 +106,7 @@ public class MysteryDynamics {
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());
                         output.accept(PENCIL.get());
                         output.accept(ALCHEMICAL_BRASS_INGOT.get());
+                        output.accept(ARCANE_HYDRAULIC_PRESS_ITEM.get());
                         output.accept(ARCANE_TURBINE_ITEM.get());
                         output.accept(MECHANIST_WORKSTATION_ITEM.get());
                         output.accept(ALCHEMY_WORKSHOP_ITEM.get());
@@ -232,6 +233,13 @@ public class MysteryDynamics {
                     () -> (double) (RedstoneEngineBlockEntity.MAX_STRESS / RedstoneEngineBlockEntity.MAX_RPM));
             BlockStressValues.RPM.register(REDSTONE_ENGINE.get(),
                     new BlockStressValues.GeneratedRpm(Math.round(RedstoneEngineBlockEntity.MAX_RPM), false));
+            // 奥法液压机：应力源，固定 32 RPM / 256 SU
+            BlockStressValues.CAPACITIES.register(ARCANE_HYDRAULIC_PRESS.get(),
+                    () -> (double) (com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.STRESS
+                            / com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.RPM));
+            BlockStressValues.RPM.register(ARCANE_HYDRAULIC_PRESS.get(),
+                    new BlockStressValues.GeneratedRpm(
+                            Math.round(com.mysterydynamics.block.ArcaneHydraulicPressBlockEntity.RPM), false));
             for (Block block : List.<Block>of(ARCANE_TURBINE.get(),
                     INFERNAL_BOILER.get(), INFERNAL_BOILER_FACE.get(),
                     INFERNAL_BOILER_CASING.get(), INFERNAL_BOILER_SHELL.get(),

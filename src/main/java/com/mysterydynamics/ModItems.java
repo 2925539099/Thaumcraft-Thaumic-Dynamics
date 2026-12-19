@@ -163,6 +163,10 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
     public static final DeferredItem<Item> ALCHEMICAL_BRASS_INGOT =
             ITEMS.register("alchemical_brass_ingot", () -> new Item(new Item.Properties()));
 
+    // ---- 奥法液压机方块物品 ----
+    public static final DeferredItem<BlockItem> ARCANE_HYDRAULIC_PRESS_ITEM =
+            ITEMS.registerSimpleBlockItem(ARCANE_HYDRAULIC_PRESS);
+
     /** 注册到 Mod 事件总线。 */
     public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
         ITEMS.register(modEventBus);

@@ -1,5 +1,6 @@
 package com.mysterydynamics;
 
+import com.mysterydynamics.block.ArcaneHydraulicPressBlock;
 import com.mysterydynamics.block.ArcaneTurbineBlock;
 import com.mysterydynamics.block.GolemPowerBlock;
 import com.mysterydynamics.block.GolemPowerFrameBlock;
@@ -70,6 +71,15 @@ public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBloc
     /** 红石发动机：红石信号 1~15 → 32~256 RPM、128~8192 SU。 */
     public static final DeferredBlock<RedstoneEngineBlock> REDSTONE_ENGINE = BLOCKS.register(
             "redstone_engine", () -> new RedstoneEngineBlock(redstoneEngineProperties()));
+
+    /** 奥法液压机：两格高，自带 32 RPM / 256 SU，批量冲压。 */
+    public static final DeferredBlock<ArcaneHydraulicPressBlock> ARCANE_HYDRAULIC_PRESS = BLOCKS.register(
+            "arcane_hydraulic_press", () -> new ArcaneHydraulicPressBlock(
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                            .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                            .strength(3.5F)
+                            .sound(net.minecraft.world.level.block.SoundType.METAL)
+                            .noOcclusion()));
 
     /** 炼狱锅炉 3×3×3 主体，继承 Create 流体储罐。 */
     public static final DeferredBlock<InfernalBoilerBlock> INFERNAL_BOILER = BLOCKS.register(
