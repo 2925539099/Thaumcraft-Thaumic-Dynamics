@@ -25,7 +25,8 @@
     "CreateArmRendererMixin",
     "CreateFrogportRendererMixin",
     "CreateArmVisualMixin",
-    "CreateFrogportVisualMixin"
+    "CreateFrogportVisualMixin",
+    "FortressArmorModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

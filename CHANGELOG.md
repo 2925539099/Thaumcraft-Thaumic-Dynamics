@@ -1,5 +1,13 @@
 # 更新日志
 
+## [0.9.18.0] - 2026-12-21
+
+### 新增
+
+- 神秘要塞甲胄的胸铠或护腿附加动力外骨骼后，不再渲染完整形态的背部卷轴与魔导手册（`FortressArmorModel` 的 `Scroll` / `Book` 部件）：
+  新增客户端混入 `FortressArmorModelMixin`，在 `configure` 末尾当穿戴者胸甲栏或护腿栏带 `exoskeleton_attached` 组件时隐藏这两个部件。
+
+
 ## [0.9.17.0] - 2026-12-20
 
 ### 新增
