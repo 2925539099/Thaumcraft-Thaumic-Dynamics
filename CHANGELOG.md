@@ -1,5 +1,15 @@
 # 更新日志
 
+## [0.9.16.2] - 2026-12-20
+
+### 调整
+
+- 动力背包回充速度由每秒 1 点调整为每秒 10 点（仍为穿戴时每 20 刻回充一次）。
+- 动力背包接入 Create 的 `ItemDescription`（`TooltipModifier.REGISTRY` + `FontHelper.Palette.STANDARD_CREATE`），
+  获得与铜背罐同款、同配色、同排序的 Shift 概要：summary（金/白高亮词风格与颜色一致）→ condition1/behaviour1 → condition2/behaviour2；
+  其中第二条 condition/behaviour 改为「储气未满时」/「自动收集压缩空气」（高亮词保留）。
+
+
 ## [0.9.16.1] - 2026-12-20
 
 ### 调整

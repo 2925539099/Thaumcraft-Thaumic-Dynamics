@@ -226,6 +226,14 @@ public class MysteryDynamics {
                     new com.simibubi.create.foundation.item.ItemDescription.Modifier(
                             HIGH_PRESSURE_LAUNCHER.get(),
                             net.createmod.catnip.lang.FontHelper.Palette.STANDARD_CREATE));
+            // 动力背包：Create 背罐同款 Shift 概要（同样的调色板、同样的 summary → condition → behaviour 排序）
+            com.simibubi.create.foundation.item.ItemDescription.useKey(
+                    POWER_BACKPACK.get(), "item.mystery_dynamics.power_backpack");
+            com.simibubi.create.foundation.item.TooltipModifier.REGISTRY.register(
+                    POWER_BACKPACK.get(),
+                    new com.simibubi.create.foundation.item.ItemDescription.Modifier(
+                            POWER_BACKPACK.get(),
+                            net.createmod.catnip.lang.FontHelper.Palette.STANDARD_CREATE));
             for (DeferredBlock<GolemPowerBlock> holder : GENERATORS) {
                 GolemPowerBlock block = holder.get();
                 BlockStressValues.CAPACITIES.register(block, () -> (double) block.capacityPerRpm());

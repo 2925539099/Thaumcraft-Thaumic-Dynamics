@@ -217,5 +217,10 @@
   "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "矩阵枢纽信息",
   "item.mystery_dynamics.power_backpack": "动力背包",
   "item.mystery_dynamics.power_exoskeleton_chestplate": "动力外骨骼胸甲",
-  "item.mystery_dynamics.power_exoskeleton_leggings": "动力外骨骼护腿"
+  "item.mystery_dynamics.power_exoskeleton_leggings": "动力外骨骼护腿",
+  "item.mystery_dynamics.power_backpack.tooltip.summary": "一个可以_背在背上_的_动力背包_，用于携带一定量的压缩空气。",
+  "item.mystery_dynamics.power_backpack.tooltip.condition1": "背在背上时",
+  "item.mystery_dynamics.power_backpack.tooltip.behaviour1": "为其他需要_压缩空气_的装备提供所需的空气",
+  "item.mystery_dynamics.power_backpack.tooltip.condition2": "储气未满时",
+  "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "自动_收集压缩空气_"
 }

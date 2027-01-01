@@ -22,14 +22,16 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
  *
  * <p>供气规则：储气上限为同附魔条件下铜背罐的<strong>一半</strong>
  * （{@link BacktankUtil#maxAir(ItemStack)} 的 1/2，即未附魔为 Create 配置铜背罐容量的一半，
- * 每级容量附魔再增加半份附魔增量）；首次获得时自动充满；穿戴时每秒回充 1 点，脱下后不再回充。</p>
+ * 每级容量附魔再增加半份附魔增量）；首次获得时自动充满；穿戴时每秒回充 10 点，脱下后不再回充。</p>
  */
 public class PowerBackpackItem extends ArmorItem implements ICurioItem {
 
     /** 与 Create 铜背罐相同的耐久条颜色。 */
     private static final int BAR_COLOR = 15724527;
-    /** 穿戴时每隔多少刻回充 1 点空气。 */
+    /** 穿戴时每隔多少刻回充一次空气。 */
     private static final int RECHARGE_INTERVAL = 20;
+    /** 每次回充的空气点数（每秒 10 点）。 */
+    private static final int RECHARGE_AMOUNT = 10;
 
     public PowerBackpackItem(Item.Properties properties) {
         super(ModItems.POWER_BACKPACK_MATERIAL, Type.CHESTPLATE, properties);
@@ -73,7 +75,7 @@ public class PowerBackpackItem extends ArmorItem implements ICurioItem {
         }
     }
 
-    /** 穿戴状态下每秒回充 1 点，直到本背包的容量上限。 */
+    /** 穿戴状态下每秒回充 10 点，直到本背包的容量上限。 */
     private static void recharge(ItemStack stack, LivingEntity wearer) {
         ensureCharged(stack);
         if (wearer.tickCount % RECHARGE_INTERVAL != 0) {
@@ -82,7 +84,7 @@ public class PowerBackpackItem extends ArmorItem implements ICurioItem {
         int capacity = airCapacity(stack);
         int air = BacktankUtil.getAir(stack);
         if (air < capacity) {
-            stack.set(AllDataComponents.BACKTANK_AIR, Math.min(capacity, air + 1));
+            stack.set(AllDataComponents.BACKTANK_AIR, Math.min(capacity, air + RECHARGE_AMOUNT));
         }
     }
 
