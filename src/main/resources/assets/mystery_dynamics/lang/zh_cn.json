@@ -222,5 +222,6 @@
   "item.mystery_dynamics.power_backpack.tooltip.condition1": "背在背上时",
   "item.mystery_dynamics.power_backpack.tooltip.behaviour1": "为其他需要_压缩空气_的装备提供所需的空气",
   "item.mystery_dynamics.power_backpack.tooltip.condition2": "储气未满时",
-  "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "自动_收集压缩空气_"
+  "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "自动_收集压缩空气_",
+  "tooltip.mystery_dynamics.exoskeleton_attached": "已添加动力外骨骼"
 }

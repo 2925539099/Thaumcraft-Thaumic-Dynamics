@@ -62,6 +62,7 @@ public final class ClientEvents {
             return List.of(new ResearchBookApi.Construct(cost, blocks, 3, 3, 3));
         });
         NeoForge.EVENT_BUS.addListener(StressTooltipEvents::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener(ExoskeletonTooltipEvents::onItemTooltip);
         ArcaneTurbinePartialModels.init();
     }
 

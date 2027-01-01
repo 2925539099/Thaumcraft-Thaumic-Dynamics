@@ -87,6 +87,12 @@ public class MysteryDynamics {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
+    /** 护甲是否已附加动力外骨骼（持久化 + 同步到客户端，供提示显示与机制判定）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> EXOSKELETON_ATTACHED =
+            DATA_COMPONENTS.register("exoskeleton_attached", () -> DataComponentType.<Boolean>builder()
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL)
+                    .build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register("main",
             () -> CreativeModeTab.builder()
@@ -129,6 +135,7 @@ public class MysteryDynamics {
         ARMOR_MATERIALS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
         DATA_COMPONENTS.register(modEventBus);
+        ModRecipes.register(modEventBus);
         ModVillagers.register(modEventBus);
         modEventBus.addListener(MysteryDynamics::commonSetup);
         modEventBus.addListener(MysteryDynamics::registerCapabilities);

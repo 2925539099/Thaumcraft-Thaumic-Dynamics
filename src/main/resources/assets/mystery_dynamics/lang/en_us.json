@@ -222,5 +222,6 @@
   "item.mystery_dynamics.power_backpack.tooltip.condition1": "When Worn",
   "item.mystery_dynamics.power_backpack.tooltip.behaviour1": "Provides _Pressurized_ _Air_ to Equipment that requires it.",
   "item.mystery_dynamics.power_backpack.tooltip.condition2": "When not fully Pressurized",
-  "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "Automatically _Collects_ _Pressurized_ _Air_."
+  "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "Automatically _Collects_ _Pressurized_ _Air_.",
+  "tooltip.mystery_dynamics.exoskeleton_attached": "Exoskeleton Attached"
 }

@@ -65,14 +65,24 @@ public final class ExoskeletonMechanics {
                 .orElse(false);
     }
 
+    /** 该装备是否是外骨骼本体，或通过工作台附加了外骨骼的其它护甲。 */
+    public static boolean hasExoskeleton(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        return stack.is(ModItems.POWER_EXOSKELETON_CHESTPLATE.get())
+                || stack.is(ModItems.POWER_EXOSKELETON_LEGGINGS.get())
+                || Boolean.TRUE.equals(stack.get(MysteryDynamics.EXOSKELETON_ATTACHED.get()));
+    }
+
     public static boolean isChestActive(Player player) {
-        return player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.POWER_EXOSKELETON_CHESTPLATE.get())
-                && hasPowerBackpack(player);
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        return hasExoskeleton(chest) && hasPowerBackpack(player);
     }
 
     public static boolean isLegsActive(Player player) {
-        return player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.POWER_EXOSKELETON_LEGGINGS.get())
-                && hasPowerBackpack(player);
+        ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
+        return hasExoskeleton(legs) && hasPowerBackpack(player);
     }
 
     /** 重新计算机体状态并同步属性修饰符与负面效果。 */
