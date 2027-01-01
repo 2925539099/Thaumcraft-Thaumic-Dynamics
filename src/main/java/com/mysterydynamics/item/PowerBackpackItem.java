@@ -20,8 +20,9 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
  * Create 的 {@link BacktankUtil} 会在胸甲栏与 Curios 槽位里把它识别为压缩空气源，
  * 压缩空气存放在 Create 的 {@code create:backtank_air} 数据组件中。</p>
  *
- * <p>供气规则：首次获得时自动充至 Create 配置的背罐容量（随容量附魔提高上限）；穿戴时每秒回充 1 点，
- * 脱下后只保留当前气量不再回充。</p>
+ * <p>供气规则：储气上限为同附魔条件下铜背罐的<strong>一半</strong>
+ * （{@link BacktankUtil#maxAir(ItemStack)} 的 1/2，即未附魔为 Create 配置铜背罐容量的一半，
+ * 每级容量附魔再增加半份附魔增量）；首次获得时自动充满；穿戴时每秒回充 1 点，脱下后不再回充。</p>
  */
 public class PowerBackpackItem extends ArmorItem implements ICurioItem {
 
@@ -51,23 +52,37 @@ public class PowerBackpackItem extends ArmorItem implements ICurioItem {
 
     // ------------------------------------------------------------------ 压缩空气（Create 背罐兼容）
 
-    /** 没有空气组件的新背包自动充满到背罐容量。 */
+    /**
+     * 动力背包的储气上限：同附魔条件下 Create 背罐（铜背罐）上限的一半。
+     * Create 的 {@code getAir} 会用完整背罐上限去夹组件值，所以这里把写入的组件值夹到本上限即可。
+     */
+    public static int airCapacity(ItemStack stack) {
+        return Math.max(1, BacktankUtil.maxAir(stack) / 2);
+    }
+
+    /** 没有空气组件的新背包自动充满到本背包的容量（铜背罐的一半）。 */
     private static void ensureCharged(ItemStack stack) {
+        int capacity = airCapacity(stack);
         if (!stack.has(AllDataComponents.BACKTANK_AIR)) {
-            stack.set(AllDataComponents.BACKTANK_AIR, BacktankUtil.maxAir(stack));
+            stack.set(AllDataComponents.BACKTANK_AIR, capacity);
+        } else {
+            int air = BacktankUtil.getAir(stack);
+            if (air > capacity) {
+                stack.set(AllDataComponents.BACKTANK_AIR, capacity);
+            }
         }
     }
 
-    /** 穿戴状态下每秒回充 1 点，直到当前上限（含容量附魔）。 */
+    /** 穿戴状态下每秒回充 1 点，直到本背包的容量上限。 */
     private static void recharge(ItemStack stack, LivingEntity wearer) {
         ensureCharged(stack);
         if (wearer.tickCount % RECHARGE_INTERVAL != 0) {
             return;
         }
-        int max = BacktankUtil.maxAir(stack);
+        int capacity = airCapacity(stack);
         int air = BacktankUtil.getAir(stack);
-        if (air < max) {
-            stack.set(AllDataComponents.BACKTANK_AIR, Math.min(max, air + 1));
+        if (air < capacity) {
+            stack.set(AllDataComponents.BACKTANK_AIR, Math.min(capacity, air + 1));
         }
     }
 
@@ -100,11 +115,11 @@ public class PowerBackpackItem extends ArmorItem implements ICurioItem {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        int max = BacktankUtil.maxAir(stack);
-        if (max <= 0) {
+        int capacity = airCapacity(stack);
+        if (capacity <= 0) {
             return 0;
         }
-        return Math.round(13.0F * Math.min(1.0F, (float) BacktankUtil.getAir(stack) / (float) max));
+        return Math.round(13.0F * Math.min(1.0F, (float) BacktankUtil.getAir(stack) / (float) capacity));
     }
 
     @Override
