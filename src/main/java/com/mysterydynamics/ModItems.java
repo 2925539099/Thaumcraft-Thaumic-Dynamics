@@ -173,7 +173,7 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
                             ArmorItem.Type.LEGGINGS, 0,
                             ArmorItem.Type.CHESTPLATE, 4,
                             ArmorItem.Type.HELMET, 0),
-                    15,
+                    0,
                     SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(Items.LEATHER),
                     List.of(new ArmorMaterial.Layer(
@@ -185,7 +185,6 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             ITEMS.register("power_backpack",
                     () -> new PowerBackpackItem(
                             new Item.Properties().stacksTo(1)
-                                    .durability(ArmorItem.Type.CHESTPLATE.getDurability(15))
                                     .rarity(Rarity.UNCOMMON)));
 
     // ---- 动力外骨骼：胸甲 / 护腿，本身无护甲属性，需动力背包激活 ----
