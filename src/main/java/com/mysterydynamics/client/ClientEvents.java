@@ -1,4 +1,8 @@
 package com.mysterydynamics.client;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.model.HumanoidModel;
 import com.mysterydynamics.ModBlockEntities;
 import com.mysterydynamics.ModItems;
 
@@ -7,7 +11,6 @@ import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItemRender
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -148,14 +151,33 @@ public final class ClientEvents {
         if (event.getRenderer(EntityType.VILLAGER) instanceof VillagerRenderer renderer) {
             renderer.addLayer(new MechanistSkinLayer(renderer));
         }
-        if (event.getRenderer(EntityType.ARMOR_STAND) instanceof ArmorStandRenderer standRenderer) {
-            // 盔甲架胸甲栏穿着动力背包时也要渲染背包模型
-            standRenderer.addLayer(new PowerBackpackArmorStandLayer(standRenderer));
-        }
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new TravelerBootsSetLayer(renderer, event.getEntityModels()));
-                renderer.addLayer(new PowerBackpackArmorLayer(renderer));
+                renderer.addLayer(new PowerBackpackHumanoidLayer(renderer));
+            }
+        }
+        addBackpackLayerToHumanoids(event);
+    }
+
+    /**
+     * 统一给所有使用原版 HumanoidModel 的人形生物渲染器挂上动力背包图层：
+     * 盔甲架、僵尸/骷髅/猪灵/灾厄村民等原版人形，以及沿用原版人形模型的其它模组生物。
+     * 玩家在上面通过 getSkins() 处理；不使用 HumanoidModel 的自定义模型（如 GeckoLib 生物）无法通用挂载，会被跳过。
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void addBackpackLayerToHumanoids(EntityRenderersEvent.AddLayers event) {
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            if (type == EntityType.PLAYER) {
+                continue;
+            }
+            try {
+                EntityRenderer<?> renderer = event.getRenderer((EntityType) type);
+                if (renderer instanceof LivingEntityRenderer living && living.getModel() instanceof HumanoidModel) {
+                    living.addLayer(new PowerBackpackHumanoidLayer(living));
+                }
+            } catch (Exception ignored) {
+                // 个别实体类型没有独立渲染器或取渲染器时抛异常，跳过即可
             }
         }
     }

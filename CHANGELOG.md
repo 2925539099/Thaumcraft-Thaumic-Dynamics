@@ -1,5 +1,16 @@
 # 更新日志
 
+## [0.9.15.0] - 2026-12-20
+
+### 调整
+
+- 动力背包穿戴渲染统一：新增通用 `PowerBackpackHumanoidLayer<T extends LivingEntity, M extends HumanoidModel<T>>`，
+  在 `EntityRenderersEvent.AddLayers` 里遍历 `BuiltInRegistries.ENTITY_TYPE`，给所有使用原版 `HumanoidModel` 的
+  实体渲染器统一添加该图层（盔甲架、僵尸、骷髅、猪灵、灾厄村民等原版人形，以及沿用原版人形模型的其它模组生物）。
+  玩家仍通过 `getSkins()` 添加；旧的 `PowerBackpackArmorLayer`、`PowerBackpackArmorStandLayer` 两个专用类合并删除。
+  GeckoLib 等不使用 `HumanoidModel` 的自定义模型生物不在通用范围内。
+
+
 ## [0.9.14.4] - 2026-12-20
 
 ### 修正
