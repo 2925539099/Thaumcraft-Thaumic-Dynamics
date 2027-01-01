@@ -3,6 +3,7 @@ package com.mysterydynamics;
 import com.mysterydynamics.item.MatrixHubItem;
 import com.mysterydynamics.item.HighPressureLauncherItem;
 import com.mysterydynamics.item.NeriidsProtectionItem;
+import com.mysterydynamics.item.PowerBackpackItem;
 import com.mysterydynamics.item.RevealingEngineerGogglesItem;
 import com.mysterydynamics.item.PencilItem;
 import com.mysterydynamics.item.ReusableSelfHeatingFoodJarItem;
@@ -162,6 +163,29 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
     // ---- 炼金黄铜锭：铁锭 / 铜锭 / 锌锭在坩埚里消耗 5 点工具源质炼成 ----
     public static final DeferredItem<Item> ALCHEMICAL_BRASS_INGOT =
             ITEMS.register("alchemical_brass_ingot", () -> new Item(new Item.Properties()));
+
+    // ---- 动力背包：胸甲栏 / Curios 背部槽位双佩戴 ----
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> POWER_BACKPACK_MATERIAL =
+            ARMOR_MATERIALS.register("power_backpack", () -> new ArmorMaterial(
+                    java.util.Map.of(
+                            ArmorItem.Type.BOOTS, 0,
+                            ArmorItem.Type.LEGGINGS, 0,
+                            ArmorItem.Type.CHESTPLATE, 4,
+                            ArmorItem.Type.HELMET, 0),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> Ingredient.of(Items.LEATHER),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(MODID, "power_backpack"), "", false)),
+                    0.0F,
+                    0.0F));
+
+    public static final DeferredItem<PowerBackpackItem> POWER_BACKPACK =
+            ITEMS.register("power_backpack",
+                    () -> new PowerBackpackItem(
+                            new Item.Properties().stacksTo(1)
+                                    .durability(ArmorItem.Type.CHESTPLATE.getDurability(15))
+                                    .rarity(Rarity.UNCOMMON)));
 
     // ---- 神秘冲压机方块物品 ----
     public static final DeferredItem<BlockItem> MYSTIC_PRESS_ITEM =

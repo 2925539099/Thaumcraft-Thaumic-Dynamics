@@ -101,6 +101,7 @@ public class MysteryDynamics {
                         output.accept(REVEALING_ENGINEER_GOGGLES.get());
                         output.accept(NERIIDS_PROTECTION.get());
                         output.accept(TRAVELER_BOOTS.get());
+                        output.accept(POWER_BACKPACK.get());
                         output.accept(REUSABLE_SELF_HEATING_FOOD_JAR.get());
                         output.accept(MATRIX_HUB_ITEM.get());
                         output.accept(HIGH_PRESSURE_LAUNCHER.get());

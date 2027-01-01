@@ -150,6 +150,7 @@ public final class ClientEvents {
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new TravelerBootsSetLayer(renderer, event.getEntityModels()));
+                renderer.addLayer(new PowerBackpackArmorLayer(renderer));
             }
         }
     }

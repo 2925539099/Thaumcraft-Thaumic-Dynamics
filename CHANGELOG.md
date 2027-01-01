@@ -1,5 +1,21 @@
 # 更新日志
 
+## [0.9.13.0] - 2026-12-20
+
+### 新增
+
+- 装备「动力背包」(`mystery_dynamics:power_backpack`)：可装备在胸甲栏，也可装备在 Curios 饰品栏的背部槽位（`back`）。
+  - `PowerBackpackItem`：继承 `ArmorItem`（CHESTPLATE），同时实现 Curios `ICurioItem`，`canEquip` 仅接受 `back` 槽位；
+    护甲值 4、耐久 240（系数 15）、皮革装备音效、可用皮革修复。
+  - 模型：按 `动力背包.bbmodel`（单个 12×11×5 方块，贴图 64×64）生成物品模型 `models/item/power_backpack.json`
+    与穿戴模型 `models/entity/power_backpack.json`（贴图 `textures/item/power_backpack.png`）。
+  - 穿戴渲染：`PowerBackpackArmorLayer`（胸甲栏）与 `PowerBackpackCurioRenderer`（背部饰品）共用
+    `PowerBackpackRenderer`，把模型挂在玩家 body 部位背后；胸甲栏默认护甲层使用全透明占位贴图。
+  - Curios 数据：`data/curios/tags/item/back.json` 加入该物品；`data/mystery_dynamics/curios/entities/back.json`
+    为玩家分配背部槽位。
+  - 已登记源质（machina 8 / metallum 6 / tutamen 6 / motus 4 / praecantatio 2），加入创造模式标签页。
+
+
 ## [0.9.12.0] - 2026-12-20 · 合入 PR #4：适配神秘时代本体 0.7.1
 
 需要神秘时代本体 0.7.1 或更高（`neoforge.mods.toml` 的范围改为 `[0.7.1,)`）。

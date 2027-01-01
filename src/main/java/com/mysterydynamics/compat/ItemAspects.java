@@ -198,6 +198,12 @@ public final class ItemAspects {
                         .add(Aspect.MAGIC, 8)
                         .add(Aspect.WATER, 4)
                         .add(Aspect.CRAFT, 4));
+        tag("power_backpack", new AspectList()
+                        .add(Aspect.MECHANISM, 8)
+                        .add(Aspect.METAL, 6)
+                        .add(Aspect.ARMOR, 6)
+                        .add(Aspect.MOTION, 4)
+                        .add(Aspect.MAGIC, 2));
     }
 
     private static void tag(String path, AspectList aspects) {
