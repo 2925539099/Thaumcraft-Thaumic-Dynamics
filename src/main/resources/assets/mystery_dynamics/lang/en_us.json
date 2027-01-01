@@ -217,8 +217,5 @@
   "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "Matrix Hub details",
   "item.mystery_dynamics.power_backpack": "Power Backpack",
   "item.mystery_dynamics.power_exoskeleton_chestplate": "Powered Exoskeleton Chestplate",
-  "item.mystery_dynamics.power_exoskeleton_leggings": "Powered Exoskeleton Leggings",
-  "tooltip.mystery_dynamics.power_exoskeleton_chestplate": "Active while wearing a Power Backpack: +20% mining speed, +10% attack speed, immune to mining fatigue",
-  "tooltip.mystery_dynamics.power_exoskeleton_leggings": "Active while wearing a Power Backpack: +20% movement speed, immune to slowness",
-  "tooltip.mystery_dynamics.power_exoskeleton.requires": "Requires an equipped Power Backpack to activate"
+  "item.mystery_dynamics.power_exoskeleton_leggings": "Powered Exoskeleton Leggings"
 }

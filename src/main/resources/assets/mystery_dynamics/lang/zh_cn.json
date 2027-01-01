@@ -217,8 +217,5 @@
   "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "矩阵枢纽信息",
   "item.mystery_dynamics.power_backpack": "动力背包",
   "item.mystery_dynamics.power_exoskeleton_chestplate": "动力外骨骼胸甲",
-  "item.mystery_dynamics.power_exoskeleton_leggings": "动力外骨骼护腿",
-  "tooltip.mystery_dynamics.power_exoskeleton_chestplate": "装备动力背包后激活：+20% 挖掘速度，+10% 攻击速度，免疫挖掘疲劳",
-  "tooltip.mystery_dynamics.power_exoskeleton_leggings": "装备动力背包后激活：+20% 移动速度，免疫缓慢",
-  "tooltip.mystery_dynamics.power_exoskeleton.requires": "需要装备动力背包才能激活"
+  "item.mystery_dynamics.power_exoskeleton_leggings": "动力外骨骼护腿"
 }

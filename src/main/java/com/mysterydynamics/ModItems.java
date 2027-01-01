@@ -207,15 +207,13 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             ITEMS.register("power_exoskeleton_chestplate",
                     () -> new PowerExoskeletonItem(ModItems.POWER_EXOSKELETON_MATERIAL, ArmorItem.Type.CHESTPLATE,
                             new Item.Properties().stacksTo(1)
-                                    .rarity(Rarity.UNCOMMON),
-                            "tooltip.mystery_dynamics.power_exoskeleton_chestplate"));
+                                    .rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<PowerExoskeletonItem> POWER_EXOSKELETON_LEGGINGS =
             ITEMS.register("power_exoskeleton_leggings",
                     () -> new PowerExoskeletonItem(ModItems.POWER_EXOSKELETON_MATERIAL, ArmorItem.Type.LEGGINGS,
                             new Item.Properties().stacksTo(1)
-                                    .rarity(Rarity.UNCOMMON),
-                            "tooltip.mystery_dynamics.power_exoskeleton_leggings"));
+                                    .rarity(Rarity.UNCOMMON)));
 
     // ---- 神秘冲压机方块物品 ----
     public static final DeferredItem<BlockItem> MYSTIC_PRESS_ITEM =
