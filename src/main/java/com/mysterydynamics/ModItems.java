@@ -195,7 +195,7 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
                             ArmorItem.Type.LEGGINGS, 0,
                             ArmorItem.Type.CHESTPLATE, 0,
                             ArmorItem.Type.HELMET, 0),
-                    15,
+                    0,
                     SoundEvents.ARMOR_EQUIP_IRON,
                     () -> Ingredient.of(Items.IRON_INGOT),
                     List.of(new ArmorMaterial.Layer(
@@ -207,7 +207,6 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             ITEMS.register("power_exoskeleton_chestplate",
                     () -> new PowerExoskeletonItem(ModItems.POWER_EXOSKELETON_MATERIAL, ArmorItem.Type.CHESTPLATE,
                             new Item.Properties().stacksTo(1)
-                                    .durability(ArmorItem.Type.CHESTPLATE.getDurability(15))
                                     .rarity(Rarity.UNCOMMON),
                             "tooltip.mystery_dynamics.power_exoskeleton_chestplate"));
 
@@ -215,7 +214,6 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             ITEMS.register("power_exoskeleton_leggings",
                     () -> new PowerExoskeletonItem(ModItems.POWER_EXOSKELETON_MATERIAL, ArmorItem.Type.LEGGINGS,
                             new Item.Properties().stacksTo(1)
-                                    .durability(ArmorItem.Type.LEGGINGS.getDurability(15))
                                     .rarity(Rarity.UNCOMMON),
                             "tooltip.mystery_dynamics.power_exoskeleton_leggings"));
 
