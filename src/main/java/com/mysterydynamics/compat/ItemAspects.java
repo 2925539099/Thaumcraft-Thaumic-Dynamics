@@ -204,6 +204,16 @@ public final class ItemAspects {
                         .add(Aspect.ARMOR, 6)
                         .add(Aspect.MOTION, 4)
                         .add(Aspect.MAGIC, 2));
+        tag("power_exoskeleton_chestplate", new AspectList()
+                        .add(Aspect.MECHANISM, 8)
+                        .add(Aspect.METAL, 8)
+                        .add(Aspect.ARMOR, 4)
+                        .add(Aspect.MOTION, 4));
+        tag("power_exoskeleton_leggings", new AspectList()
+                        .add(Aspect.MECHANISM, 8)
+                        .add(Aspect.METAL, 6)
+                        .add(Aspect.ARMOR, 4)
+                        .add(Aspect.MOTION, 6));
     }
 
     private static void tag(String path, AspectList aspects) {

@@ -4,6 +4,7 @@ import com.mysterydynamics.item.MatrixHubItem;
 import com.mysterydynamics.item.HighPressureLauncherItem;
 import com.mysterydynamics.item.NeriidsProtectionItem;
 import com.mysterydynamics.item.PowerBackpackItem;
+import com.mysterydynamics.item.PowerExoskeletonItem;
 import com.mysterydynamics.item.RevealingEngineerGogglesItem;
 import com.mysterydynamics.item.PencilItem;
 import com.mysterydynamics.item.ReusableSelfHeatingFoodJarItem;
@@ -186,6 +187,38 @@ public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
                             new Item.Properties().stacksTo(1)
                                     .durability(ArmorItem.Type.CHESTPLATE.getDurability(15))
                                     .rarity(Rarity.UNCOMMON)));
+
+    // ---- 动力外骨骼：胸甲 / 护腿，本身无护甲属性，需动力背包激活 ----
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> POWER_EXOSKELETON_MATERIAL =
+            ARMOR_MATERIALS.register("power_exoskeleton", () -> new ArmorMaterial(
+                    java.util.Map.of(
+                            ArmorItem.Type.BOOTS, 0,
+                            ArmorItem.Type.LEGGINGS, 0,
+                            ArmorItem.Type.CHESTPLATE, 0,
+                            ArmorItem.Type.HELMET, 0),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_IRON,
+                    () -> Ingredient.of(Items.IRON_INGOT),
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(MODID, "power_exoskeleton"), "", false)),
+                    0.0F,
+                    0.0F));
+
+    public static final DeferredItem<PowerExoskeletonItem> POWER_EXOSKELETON_CHESTPLATE =
+            ITEMS.register("power_exoskeleton_chestplate",
+                    () -> new PowerExoskeletonItem(ModItems.POWER_EXOSKELETON_MATERIAL, ArmorItem.Type.CHESTPLATE,
+                            new Item.Properties().stacksTo(1)
+                                    .durability(ArmorItem.Type.CHESTPLATE.getDurability(15))
+                                    .rarity(Rarity.UNCOMMON),
+                            "tooltip.mystery_dynamics.power_exoskeleton_chestplate"));
+
+    public static final DeferredItem<PowerExoskeletonItem> POWER_EXOSKELETON_LEGGINGS =
+            ITEMS.register("power_exoskeleton_leggings",
+                    () -> new PowerExoskeletonItem(ModItems.POWER_EXOSKELETON_MATERIAL, ArmorItem.Type.LEGGINGS,
+                            new Item.Properties().stacksTo(1)
+                                    .durability(ArmorItem.Type.LEGGINGS.getDurability(15))
+                                    .rarity(Rarity.UNCOMMON),
+                            "tooltip.mystery_dynamics.power_exoskeleton_leggings"));
 
     // ---- 神秘冲压机方块物品 ----
     public static final DeferredItem<BlockItem> MYSTIC_PRESS_ITEM =

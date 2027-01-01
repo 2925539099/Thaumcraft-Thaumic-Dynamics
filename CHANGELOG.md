@@ -1,5 +1,22 @@
 # 更新日志
 
+## [0.9.14.0] - 2026-12-20
+
+### 新增
+
+- 装备「动力外骨骼胸甲」(`power_exoskeleton_chestplate`) 与「动力外骨骼护腿」(`power_exoskeleton_leggings`)：
+  护甲层贴图使用提供的 64×32 贴图（`power_exoskeleton_layer_1/2.png`），无护甲属性（护甲值/韧性/击退抗性均为 0，不添加任何属性修饰），
+  耐久 240 / 225，铁砧可用铁锭修复；物品图标为按贴图配色绘制的 16×16 占位图标。
+- 外骨骼机制 `ExoskeletonMechanics`（服务端事件监听）：
+  - 激活条件：穿着对应外骨骼部件，并且装备了动力背包。动力背包检测同时覆盖 Curios 饰品栏背部槽位与胸甲栏
+    （`hasPowerBackpack`：胸甲栏为动力背包，或 `CuriosApi.getCuriosInventory` 已装备）。
+  - 胸甲激活：+20% 挖掘速度（`PlayerEvent.BreakSpeed` ×1.20）、+10% 攻击速度（`Attributes.ATTACK_SPEED` 乘算 +0.10）、免疫挖掘疲劳。
+  - 护腿激活：+20% 移动速度（`Attributes.MOVEMENT_SPEED` 乘算 +0.20）、免疫缓慢（护腿同样检测胸甲栏中的动力背包）。
+  - 事件驱动：`CurioChangeEvent`（back 槽位）、`LivingEquipmentChangeEvent`（CHEST / LEGS）、
+    `MobEffectEvent.Applicable`（拦截挖掘疲劳 / 缓慢）、登录/重生/换维度刷新、登出清理，并每 20 刻兜底核对一次；
+    属性修饰符为瞬态（不写入存档），激活瞬间移除身上已有的对应负面效果。
+
+
 ## [0.9.13.0] - 2026-12-20
 
 ### 新增
