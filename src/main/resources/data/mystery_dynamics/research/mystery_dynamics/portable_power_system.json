@@ -1,0 +1,69 @@
+{
+  "key": "PORTABLE_POWER_SYSTEM",
+  "order": 34,
+  "category": "MYSTERY_DYNAMICS",
+  "col": 8,
+  "row": 0,
+  "complexity": 3,
+  "warp": 0,
+  "parents": [
+    "MYSTERY_GOLEM_POWER"
+  ],
+  "parents_hidden": [
+    "MYSTERY_GOLEM_POWER"
+  ],
+  "siblings": [],
+  "flags": [
+    "concealed"
+  ],
+  "text_pages": [
+    "mystery_dynamics.research.portable_power_system.text"
+  ],
+  "item": "mystery_dynamics:power_exoskeleton_chestplate",
+  "aspects": [
+    {
+      "aspect": "machina",
+      "amount": 10
+    },
+    {
+      "aspect": "metallum",
+      "amount": 8
+    },
+    {
+      "aspect": "motus",
+      "amount": 8
+    },
+    {
+      "aspect": "fabrico",
+      "amount": 6
+    },
+    {
+      "aspect": "praecantatio",
+      "amount": 4
+    }
+  ],
+  "pages": [
+    {
+      "type": "TEXT",
+      "text": "mystery_dynamics.research.portable_power_system.text",
+      "source": "mystery_dynamics.research.portable_power_system.text"
+    },
+    {
+      "type": "ARCANE",
+      "source": "PORTABLE_POWER_SYSTEM"
+    },
+    {
+      "type": "ARCANE",
+      "source": "PORTABLE_POWER_SYSTEM"
+    },
+    {
+      "type": "ARCANE",
+      "source": "PORTABLE_POWER_SYSTEM"
+    },
+    {
+      "type": "NORMAL",
+      "source": "PORTABLE_POWER_SYSTEM",
+      "recipe": "mystery_dynamics:exoskeleton_attach"
+    }
+  ]
+}

@@ -223,5 +223,8 @@
   "item.mystery_dynamics.power_backpack.tooltip.behaviour1": "Provides _Pressurized_ _Air_ to Equipment that requires it.",
   "item.mystery_dynamics.power_backpack.tooltip.condition2": "When not fully Pressurized",
   "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "Automatically _Collects_ _Pressurized_ _Air_.",
-  "tooltip.mystery_dynamics.exoskeleton_attached": "Exoskeleton Attached"
+  "tooltip.mystery_dynamics.exoskeleton_attached": "Exoskeleton Attached",
+  "tc.research_name.PORTABLE_POWER_SYSTEM": "Portable Power Assist System",
+  "tc.research_text.PORTABLE_POWER_SYSTEM": "It's definitely not because brass is easy to work with =P",
+  "mystery_dynamics.research.portable_power_system.text": "Through some ingenious mechanical design, you have created this exoskeleton assist system.<BR><BR>When supplied with sufficient stress, it can provide the human body with a considerable degree of mechanical support.<BR><BR>And thanks to a special force-feedback design, it lets the wearer effectively ignore Mining Fatigue or Slowness.<BR><BR>Moreover, because the structure is compact enough, it can also be mounted alongside other equipment.<BR><BR>As for the power problem, I think the golems will solve it."
 }

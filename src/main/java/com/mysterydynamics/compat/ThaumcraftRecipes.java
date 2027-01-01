@@ -1,6 +1,7 @@
 package com.mysterydynamics.compat;
 import com.mysterydynamics.ModBlocks;
 import com.mysterydynamics.ModItems;
+import com.mysterydynamics.MysteryDynamics;
 
 import com.mojang.logging.LogUtils;
 
@@ -15,12 +16,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.CraftingInput;
 
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.research.ResearchRecipePageRegistry;
 
 import org.slf4j.Logger;
+
+import java.util.List;
 
 /**
  * 与神秘时代（port.265+）的奥术工作台配方对接。
@@ -485,6 +490,65 @@ public final class ThaumcraftRecipes {
                 primalCharm, thaumiumBlock,
                 primalCharm, thaumiumBlock,
                 new ItemStack(ModBlocks.ARCANE_MECHANICAL_CONSTRUCT.get()));
+
+        // 便携式助力系统：动力外骨骼胸甲
+        //   黄铜板 / 精密构件 / 黄铜板
+        //   黄铜锭 / 黄铜板   / 黄铜锭
+        // 奥术工作台，六种魔力各 15 点，绑定研究 PORTABLE_POWER_SYSTEM
+        arcane(
+                "PORTABLE_POWER_SYSTEM",
+                new ItemStack(ModItems.POWER_EXOSKELETON_CHESTPLATE.get()),
+                sixPrimal(15),
+                "ABA", "CAC",
+                'A', stack("create", "brass_sheet"),
+                'B', precisionMechanism,
+                'C', stack("create", "brass_ingot"));
+
+        // 便携式助力系统：动力外骨骼护腿
+        //   黄铜板 / 精密构件 / 黄铜板
+        //   黄铜板 / 空       / 黄铜板
+        // 奥术工作台，六种魔力各 10 点，绑定研究 PORTABLE_POWER_SYSTEM
+        arcane(
+                "PORTABLE_POWER_SYSTEM",
+                new ItemStack(ModItems.POWER_EXOSKELETON_LEGGINGS.get()),
+                sixPrimal(10),
+                "ABA", "A A",
+                'A', stack("create", "brass_sheet"),
+                'B', precisionMechanism);
+
+        // 便携式助力系统：动力背包
+        //   精密构件 / 电子管       / 精密构件
+        //   铁桶     / 神秘傀儡动力系统 / 宏伟之树木板
+        //   精密构件 / 转速控制器   / 精密构件
+        // 奥术工作台，六种魔力各 25 点，绑定研究 PORTABLE_POWER_SYSTEM
+        arcane(
+                "PORTABLE_POWER_SYSTEM",
+                new ItemStack(ModItems.POWER_BACKPACK.get()),
+                sixPrimal(25),
+                "PEP", "BGM", "PRP",
+                'P', precisionMechanism,
+                'E', stack("create", "electron_tube"),
+                'B', new ItemStack(Items.BUCKET),
+                'G', new ItemStack(ModBlocks.MYSTERY_GOLEM_POWER.get()),
+                'M', stack("thaumcraft", "greatwood_planks"),
+                'R', stack("create", "rotation_speed_controller"));
+
+        // 便携式助力系统：研究书页里的「外骨骼附加」配方预览。
+        // 外骨骼附加是特殊配方（CustomRecipe），没有固定的材料列表，必须登记示例输入，
+        // 神秘时代才能生成显示用的合成表页（胸甲与护腿各一个示例，书页中自动轮换）。
+        ResearchRecipePageRegistry.registerNormalRecipeExamples(
+                ResourceLocation.fromNamespaceAndPath(MysteryDynamics.MODID, "exoskeleton_attach"),
+                List.of(
+                        CraftingInput.of(3, 3, List.of(
+                                new ItemStack(ModItems.POWER_EXOSKELETON_CHESTPLATE.get()),
+                                new ItemStack(Items.IRON_CHESTPLATE),
+                                ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY,
+                                ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)),
+                        CraftingInput.of(3, 3, List.of(
+                                new ItemStack(ModItems.POWER_EXOSKELETON_LEGGINGS.get()),
+                                new ItemStack(Items.IRON_LEGGINGS),
+                                ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY,
+                                ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY))));
     }
 
     /** 六种原生要素各给同样的点数（奥术工作台的"魔力需求"）。 */

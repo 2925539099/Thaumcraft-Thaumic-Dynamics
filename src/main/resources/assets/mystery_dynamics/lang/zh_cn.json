@@ -223,5 +223,8 @@
   "item.mystery_dynamics.power_backpack.tooltip.behaviour1": "为其他需要_压缩空气_的装备提供所需的空气",
   "item.mystery_dynamics.power_backpack.tooltip.condition2": "储气未满时",
   "item.mystery_dynamics.power_backpack.tooltip.behaviour2": "自动_收集压缩空气_",
-  "tooltip.mystery_dynamics.exoskeleton_attached": "已添加动力外骨骼"
+  "tooltip.mystery_dynamics.exoskeleton_attached": "已添加动力外骨骼",
+  "tc.research_name.PORTABLE_POWER_SYSTEM": "便携式助力系统",
+  "tc.research_text.PORTABLE_POWER_SYSTEM": "绝不是因为黄铜容易加工=P",
+  "mystery_dynamics.research.portable_power_system.text": "通过一些机械上的精巧设计，你制作出了这套外骨骼助力系统。<BR><BR>在通入足够的应力时，它可以为人体提供相当程度的机械支持。<BR><BR>而且因为特殊的力反馈式设计，它可以使穿戴者变相的忽略掉挖掘疲劳或是缓慢效果。<BR><BR>并且，因为结构足够精巧，它也可以与其他装备同时进行搭载。<BR><BR>至于动力问题，我想傀儡会解决的。"
 }
