@@ -1,5 +1,15 @@
 # 更新日志
 
+## [0.9.18.1] - 2026-12-21
+
+### 新增
+
+- 虚空神秘使法袍（`Style.VOID` 的 `RobeArmorClientItemExtensions`）同样支持「附加动力外骨骼后隐藏背部装饰」：
+  新增客户端混入 `RobeArmorClientItemExtensionsMixin`，在 `getHumanoidArmorModel` 返回 `RobeArmorModel` 后，
+  若穿戴者胸甲栏或护腿栏带 `exoskeleton_attached` 组件，则隐藏 `RobeArmorModel` 的 `Scroll`（卷轴）与 `Book`（魔导手册）部件。
+  只对虚空神秘使法袍（兜帽 / 法袍 / 护腿）生效，不影响神秘使法袍与血腥教徒法袍。
+
+
 ## [0.9.18.0] - 2026-12-21
 
 ### 新增

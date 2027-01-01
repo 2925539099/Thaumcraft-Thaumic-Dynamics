@@ -26,7 +26,8 @@
     "CreateFrogportRendererMixin",
     "CreateArmVisualMixin",
     "CreateFrogportVisualMixin",
-    "FortressArmorModelMixin"
+    "FortressArmorModelMixin",
+    "RobeArmorClientItemExtensionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
