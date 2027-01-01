@@ -7,6 +7,7 @@ import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItemRender
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -146,6 +147,10 @@ public final class ClientEvents {
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         if (event.getRenderer(EntityType.VILLAGER) instanceof VillagerRenderer renderer) {
             renderer.addLayer(new MechanistSkinLayer(renderer));
+        }
+        if (event.getRenderer(EntityType.ARMOR_STAND) instanceof ArmorStandRenderer standRenderer) {
+            // 盔甲架胸甲栏穿着动力背包时也要渲染背包模型
+            standRenderer.addLayer(new PowerBackpackArmorStandLayer(standRenderer));
         }
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {

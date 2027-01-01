@@ -1,5 +1,12 @@
 # 更新日志
 
+## [0.9.14.3] - 2026-12-20
+
+### 修正
+
+- 动力背包穿在盔甲架上不渲染：新增 PowerBackpackArmorStandLayer，在 ClientEvents.addLayers 里为 ArmorStandRenderer 添加该渲染层；盔甲架胸甲栏有动力背包时同样在背后绘制模型（复用 PowerBackpackRenderer）。
+
+
 ## [0.9.14.2] - 2026-12-20
 
 ### 修正
