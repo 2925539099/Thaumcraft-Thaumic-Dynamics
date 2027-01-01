@@ -1,5 +1,13 @@
 # 更新日志
 
+## [0.9.18.2] - 2026-12-21
+
+### 新增
+
+- 新增 Create 动力搅拌器（混合）配方 `data/mystery_dynamics/recipe/mixing/purified_water.json`：
+  1 个净化浴盐（`thaumcraft:bath_salts`）+ 1000 mB 水（`minecraft:water`）→ 1000 mB 净化之水（`thaumcraft:fluid_pure`），无需加热。
+
+
 ## [0.9.18.1] - 2026-12-21
 
 ### 新增
