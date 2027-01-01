@@ -1,5 +1,12 @@
 # 更新日志
 
+## [0.9.15.4] - 2026-12-20
+
+### 调整
+
+- 替换动力外骨骼胸甲 / 护腿的物品图标为提供的 16×16 图标（	extures/item/power_exoskeleton_chestplate.png、power_exoskeleton_leggings.png），不再使用占位图标。
+
+
 ## [0.9.15.3] - 2026-12-20
 
 ### 调整
