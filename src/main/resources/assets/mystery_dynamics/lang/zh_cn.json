@@ -216,7 +216,6 @@
   "mystery_dynamics.research.arcane_hydraulic_press.text": "面对日益增长的钣金加工需求，你决定全面改进冲压机。<BR><BR>在利用液压技术对冲压机进行改造后，你得到了这个强力的设备。<BR><BR>得益于先进的液压技术，现在它可以一次性处理一整组的材料，并且在经过加装组件后，它不光不消耗应力，反而可以输出一定的应力。<BR><BR>§m塞了一个小傀儡来驱动§r",
   "config.jade.plugin_mystery_dynamics.matrix_hub_tooltip": "矩阵枢纽信息",
   "item.mystery_dynamics.power_backpack": "动力背包",
-  "tooltip.mystery_dynamics.power_backpack": "可装备于胸甲栏，或饰品栏的背部槽位。",
   "item.mystery_dynamics.power_exoskeleton_chestplate": "动力外骨骼胸甲",
   "item.mystery_dynamics.power_exoskeleton_leggings": "动力外骨骼护腿",
   "tooltip.mystery_dynamics.power_exoskeleton_chestplate": "装备动力背包后激活：+20% 挖掘速度，+10% 攻击速度，免疫挖掘疲劳",
